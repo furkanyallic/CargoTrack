@@ -1,0 +1,302 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="cargotrack-er" name="CargoTrack ER Diagram">
+    <mxGraphModel dx="1600" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="app_user" value="APP_USER" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="60" y="40" width="260" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="app_user_c0" value="PK  user_id : NUMBER(10)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;fontStyle=1;" vertex="1" parent="app_user">
+          <mxGeometry y="28" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="app_user_c1" value="UQ  email : VARCHAR2(100) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="app_user">
+          <mxGeometry y="50" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="app_user_c2" value="    password_hash : VARCHAR2(100) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="app_user">
+          <mxGeometry y="72" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="app_user_c3" value="    user_role : VARCHAR2(10) CHK" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="app_user">
+          <mxGeometry y="94" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="app_user_c4" value="FK  branch_id : NUMBER(10) NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="app_user">
+          <mxGeometry y="116" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="app_user_c5" value="    created_at : DATE DEF SYSDATE" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="app_user">
+          <mxGeometry y="138" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="branch" value="BRANCH" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=4;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="540" y="40" width="260" height="144" as="geometry" />
+        </mxCell>
+        <mxCell id="branch_c0" value="PK  branch_id : NUMBER" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;fontStyle=1;" vertex="1" parent="branch">
+          <mxGeometry y="28" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="branch_c1" value="UQ  branch_name : VARCHAR2(100) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="branch">
+          <mxGeometry y="50" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="branch_c2" value="    city : VARCHAR2(60) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="branch">
+          <mxGeometry y="72" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="branch_c3" value="    address : VARCHAR2(255) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="branch">
+          <mxGeometry y="94" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="branch_c4" value="    phone : VARCHAR2(20)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="branch">
+          <mxGeometry y="116" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="vehicle" value="VEHICLE" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=4;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="970" y="40" width="260" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="vehicle_c0" value="PK  vehicle_id : NUMBER" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;fontStyle=1;" vertex="1" parent="vehicle">
+          <mxGeometry y="28" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="vehicle_c1" value="UQ  plate_no : VARCHAR2(20) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="vehicle">
+          <mxGeometry y="50" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="vehicle_c2" value="    vehicle_type : VARCHAR2(20) CHK" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="vehicle">
+          <mxGeometry y="72" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="vehicle_c3" value="FK  branch_id : NUMBER NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="vehicle">
+          <mxGeometry y="94" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="tariff" value="TARIFF" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=4;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="40" width="260" height="144" as="geometry" />
+        </mxCell>
+        <mxCell id="tariff_c0" value="PK  tariff_id : NUMBER" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;fontStyle=1;" vertex="1" parent="tariff">
+          <mxGeometry y="28" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="tariff_c1" value="UQ  tariff_zone : VARCHAR2(20) CHK" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="tariff">
+          <mxGeometry y="50" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="tariff_c2" value="UQ  weight_min_kg : NUMBER(8,2)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="tariff">
+          <mxGeometry y="72" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="tariff_c3" value="    weight_max_kg : NUMBER(8,2)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="tariff">
+          <mxGeometry y="94" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="tariff_c4" value="    price : NUMBER(10,2) CHK&gt;0" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="tariff">
+          <mxGeometry y="116" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="customer" value="CUSTOMER" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="60" y="340" width="260" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="customer_c0" value="PK  customer_id : NUMBER(10)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;fontStyle=1;" vertex="1" parent="customer">
+          <mxGeometry y="28" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="customer_c1" value="FK,UQ user_id : NUMBER(10) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="customer">
+          <mxGeometry y="50" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="customer_c2" value="    full_name : VARCHAR2(100) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="customer">
+          <mxGeometry y="72" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="customer_c3" value="    phone : VARCHAR2(11) REGEX" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="customer">
+          <mxGeometry y="94" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="customer_c4" value="    address : VARCHAR2(250) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="customer">
+          <mxGeometry y="116" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="customer_c5" value="    city : VARCHAR2(50) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="customer">
+          <mxGeometry y="138" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment" value="SHIPMENT" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="510" y="280" width="310" height="386" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c0" value="PK  shipment_id : NUMBER(10)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;fontStyle=1;" vertex="1" parent="shipment">
+          <mxGeometry y="28" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c1" value="UQ  tracking_no : VARCHAR2(12) REGEX" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="50" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c2" value="FK  customer_id : NUMBER(10) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="72" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c3" value="FK  origin_branch_id : NUMBER(10) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="94" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c4" value="FK  dest_branch_id : NUMBER(10) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="116" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c5" value="    receiver_name : VARCHAR2(100) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="138" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c6" value="    receiver_phone : VARCHAR2(11) REGEX" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="160" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c7" value="    receiver_address : VARCHAR2(250) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="182" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c8" value="    receiver_city : VARCHAR2(50) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="204" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c9" value="    weight_kg : NUMBER(7,2) CHK&gt;0" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="226" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c10" value="FK  tariff_id : NUMBER(10) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="248" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c11" value="    price : NUMBER(10,2) CHK&gt;=0" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="270" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c12" value="    current_status : VARCHAR2(20) CHK" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="292" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c13" value="FK  courier_id : NUMBER(10) NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="314" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c14" value="    created_at : DATE DEF SYSDATE" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="336" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_c15" value="    expected_delivery : DATE" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment">
+          <mxGeometry y="358" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="courier" value="COURIER" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=4;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="970" y="340" width="260" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="courier_c0" value="PK  courier_id : NUMBER" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;fontStyle=1;" vertex="1" parent="courier">
+          <mxGeometry y="28" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="courier_c1" value="    full_name : VARCHAR2(100) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="courier">
+          <mxGeometry y="50" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="courier_c2" value="    phone : VARCHAR2(20) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="courier">
+          <mxGeometry y="72" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="courier_c3" value="FK  branch_id : NUMBER NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="courier">
+          <mxGeometry y="94" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="courier_c4" value="FK  vehicle_id : NUMBER NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="courier">
+          <mxGeometry y="116" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="courier_c5" value="    is_active : CHAR(1) DEF Y" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="courier">
+          <mxGeometry y="138" width="260" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_status" value="SHIPMENT_STATUS" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=4;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="90" y="800" width="290" height="188" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_status_c0" value="PK  status_id : NUMBER" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;fontStyle=1;" vertex="1" parent="shipment_status">
+          <mxGeometry y="28" width="290" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_status_c1" value="FK  shipment_id : NUMBER (CASCADE)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment_status">
+          <mxGeometry y="50" width="290" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_status_c2" value="    status_code : VARCHAR2(30) CHK" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment_status">
+          <mxGeometry y="72" width="290" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_status_c3" value="FK  branch_id : NUMBER NULL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment_status">
+          <mxGeometry y="94" width="290" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_status_c4" value="    note : VARCHAR2(500)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment_status">
+          <mxGeometry y="116" width="290" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_status_c5" value="FK  changed_by : NUMBER NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment_status">
+          <mxGeometry y="138" width="290" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="shipment_status_c6" value="    changed_at : TIMESTAMP DEF" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="shipment_status">
+          <mxGeometry y="160" width="290" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="delivery" value="DELIVERY" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=4;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="525" y="820" width="280" height="144" as="geometry" />
+        </mxCell>
+        <mxCell id="delivery_c0" value="PK  delivery_id : NUMBER" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;fontStyle=1;" vertex="1" parent="delivery">
+          <mxGeometry y="28" width="280" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="delivery_c1" value="FK,UQ shipment_id : NUMBER (CASCADE)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="delivery">
+          <mxGeometry y="50" width="280" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="delivery_c2" value="FK  courier_id : NUMBER NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="delivery">
+          <mxGeometry y="72" width="280" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="delivery_c3" value="    delivered_at : DATE DEF SYSDATE" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="delivery">
+          <mxGeometry y="94" width="280" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="delivery_c4" value="    received_by_name : VARCHAR2(100)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="delivery">
+          <mxGeometry y="116" width="280" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="return_request" value="RETURN_REQUEST" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=4;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="960" y="820" width="280" height="144" as="geometry" />
+        </mxCell>
+        <mxCell id="return_request_c0" value="PK  return_id : NUMBER" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;fontStyle=1;" vertex="1" parent="return_request">
+          <mxGeometry y="28" width="280" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="return_request_c1" value="FK,UQ shipment_id : NUMBER (CASCADE)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="return_request">
+          <mxGeometry y="50" width="280" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="return_request_c2" value="    reason : VARCHAR2(500) NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="return_request">
+          <mxGeometry y="72" width="280" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="return_request_c3" value="FK  created_by : NUMBER NN" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="return_request">
+          <mxGeometry y="94" width="280" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="return_request_c4" value="    created_at : DATE DEF SYSDATE" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontFamily=Consolas;" vertex="1" parent="return_request">
+          <mxGeometry y="116" width="280" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="CargoTrack ER Diagram — Legend" style="swimlane;fontStyle=1;startSize=26;fillColor=#f5f5f5;strokeColor=#666666;rounded=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="800" width="260" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_0" value="Furkan DDL: APP_USER, CUSTOMER, SHIPMENT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="32" width="240" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_1" value="Hasan DDL: BRANCH, VEHICLE, COURIER, TARIFF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="60" width="240" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_2" value="Türkay DDL: SHIPMENT_STATUS, DELIVERY, RETURN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="88" width="240" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_3" value="CASCADE = ON DELETE CASCADE on SHIPMENT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=10;align=left;spacingLeft=6;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="116" width="240" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="staff branch (0..1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.4;entryX=1;entryY=0.4;" edge="1" parent="1" source="branch" target="app_user">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="1 : 0..1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="app_user" target="customer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="owns (1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.4;entryX=0;entryY=0.5;" edge="1" parent="1" source="branch" target="vehicle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="employs (1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.8;entryX=0;entryY=0.3;" edge="1" parent="1" source="branch" target="courier">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="assigned (0..1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="vehicle" target="courier">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="creates (1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.35;" edge="1" parent="1" source="customer" target="shipment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="origin (1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.35;exitY=1;entryX=0.35;entryY=0;" edge="1" parent="1" source="branch" target="shipment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="dest (1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.65;exitY=1;entryX=0.65;entryY=0;" edge="1" parent="1" source="branch" target="shipment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="prices (1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=1;entryY=0.25;" edge="1" parent="1" source="tariff" target="shipment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="delivers (0..1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.6;entryX=1;entryY=0.6;" edge="1" parent="1" source="courier" target="shipment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="history (1 : 1..N CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERoneToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.2;exitY=1;entryX=0.7;entryY=0;" edge="1" parent="1" source="shipment" target="shipment_status">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="at branch (0..1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.1;exitY=1;entryX=0.5;entryY=0;dashed=1;" edge="1" parent="1" source="branch" target="shipment_status">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="changed_by (1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.8;entryX=0.15;entryY=0;dashed=1;" edge="1" parent="1" source="app_user" target="shipment_status">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="1 : 0..1 (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="shipment" target="delivery">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" value="completed_by (1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;entryX=0.85;entryY=0;" edge="1" parent="1" source="courier" target="delivery">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" value="1 : 0..1 (CASCADE)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.8;exitY=1;entryX=0.3;entryY=0;" edge="1" parent="1" source="shipment" target="return_request">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" value="created_by (1 : 0..N)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;strokeColor=#444444;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.95;entryX=0.5;entryY=1;dashed=1;" edge="1" parent="1" source="app_user" target="return_request">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
