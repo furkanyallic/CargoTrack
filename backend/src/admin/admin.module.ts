@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { AdminController } from './admin.controller';
+import { AdminService } from './admin.service';
+import { AdminRepository } from './admin.repository';
 
-// Admin module placeholder (/admin/branches, couriers, vehicles, tariffs, reports, ddl) – Hasan
-@Module({})
+@Module({
+  controllers: [AdminController],
+  providers: [AdminService, AdminRepository],
+})
 export class AdminModule {}
