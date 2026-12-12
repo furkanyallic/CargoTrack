@@ -16,7 +16,18 @@
 -- =====================================================================
 
 -- ---------- [Furkan] seq_app_user, seq_customer, seq_shipment, seq_tracking_no
--- TODO
+
+-- DDL – generates user_id values for APP_USER
+CREATE SEQUENCE seq_app_user START WITH 1 INCREMENT BY 1 NOCACHE;
+
+-- DDL – generates customer_id values for CUSTOMER
+CREATE SEQUENCE seq_customer START WITH 1 INCREMENT BY 1 NOCACHE;
+
+-- DDL – generates shipment_id values for SHIPMENT
+CREATE SEQUENCE seq_shipment START WITH 1 INCREMENT BY 1 NOCACHE;
+
+-- DDL – number part of tracking numbers: 'CT' || LPAD(seq_tracking_no.NEXTVAL, 10, '0') -> CT0000000001
+CREATE SEQUENCE seq_tracking_no START WITH 1 INCREMENT BY 1 NOCACHE;
 
 -- ---------- [Türkay] seq_shipment_status, seq_delivery, seq_return_request
 -- DDL – create sequence for SHIPMENT_STATUS primary keys
@@ -97,7 +108,61 @@ CREATE TABLE tariff (
 );
 
 -- ---------- [Furkan] APP_USER, CUSTOMER, SHIPMENT
--- TODO
+
+-- DDL – login accounts of all roles; branch_id is filled only for STAFF
+CREATE TABLE app_user (
+  user_id        NUMBER(10)     CONSTRAINT pk_app_user PRIMARY KEY,
+  email          VARCHAR2(100)  NOT NULL CONSTRAINT uq_app_user_email UNIQUE,
+  password_hash  VARCHAR2(100)  NOT NULL,
+  user_role      VARCHAR2(10)   NOT NULL
+                 CONSTRAINT ck_app_user_role CHECK (user_role IN ('CUSTOMER', 'STAFF', 'ADMIN')),
+  branch_id      NUMBER(10),
+  created_at     DATE           DEFAULT SYSDATE NOT NULL,
+  -- table-level CHECK: STAFF must have a branch, CUSTOMER and ADMIN must not
+  CONSTRAINT ck_app_user_branch CHECK (
+    (user_role = 'STAFF' AND branch_id IS NOT NULL)
+    OR (user_role <> 'STAFF' AND branch_id IS NULL)
+  )
+);
+
+-- DDL – profile data of customers; exactly one APP_USER per customer (1:1 through UNIQUE user_id)
+CREATE TABLE customer (
+  customer_id  NUMBER(10)     CONSTRAINT pk_customer PRIMARY KEY,
+  user_id      NUMBER(10)     NOT NULL CONSTRAINT uq_customer_user UNIQUE,
+  full_name    VARCHAR2(100)  NOT NULL,
+  phone        VARCHAR2(11)   NOT NULL
+               CONSTRAINT ck_customer_phone CHECK (REGEXP_LIKE(phone, '^[0-9]{10,11}$')),
+  address      VARCHAR2(250)  NOT NULL,
+  city         VARCHAR2(50)   NOT NULL
+);
+
+-- DDL – one row per shipment; current_status is the latest status, the full history is in SHIPMENT_STATUS
+CREATE TABLE shipment (
+  shipment_id        NUMBER(10)     CONSTRAINT pk_shipment PRIMARY KEY,
+  tracking_no        VARCHAR2(12)   NOT NULL
+                     CONSTRAINT uq_shipment_tracking_no UNIQUE
+                     CONSTRAINT ck_shipment_tracking_no CHECK (REGEXP_LIKE(tracking_no, '^CT[0-9]{10}$')),
+  customer_id        NUMBER(10)     NOT NULL,
+  origin_branch_id   NUMBER(10)     NOT NULL,
+  dest_branch_id     NUMBER(10)     NOT NULL,
+  receiver_name      VARCHAR2(100)  NOT NULL,
+  receiver_phone     VARCHAR2(11)   NOT NULL
+                     CONSTRAINT ck_shipment_receiver_phone CHECK (REGEXP_LIKE(receiver_phone, '^[0-9]{10,11}$')),
+  receiver_address   VARCHAR2(250)  NOT NULL,
+  receiver_city      VARCHAR2(50)   NOT NULL,
+  weight_kg          NUMBER(7,2)    NOT NULL
+                     CONSTRAINT ck_shipment_weight CHECK (weight_kg > 0),
+  tariff_id          NUMBER(10)     NOT NULL,
+  price              NUMBER(10,2)   NOT NULL
+                     CONSTRAINT ck_shipment_price CHECK (price >= 0),
+  current_status     VARCHAR2(20)   DEFAULT 'CREATED' NOT NULL
+                     CONSTRAINT ck_shipment_status CHECK (current_status IN (
+                       'CREATED', 'ACCEPTED', 'IN_TRANSIT', 'ARRIVED_AT_BRANCH',
+                       'OUT_FOR_DELIVERY', 'DELIVERED', 'RETURNED')),
+  courier_id         NUMBER(10),
+  created_at         DATE           DEFAULT SYSDATE NOT NULL,
+  expected_delivery  DATE
+);
 
 -- ---------- [Türkay] SHIPMENT_STATUS, DELIVERY, RETURN_REQUEST
 -- DDL – create SHIPMENT_STATUS table to store timestamped status history of each shipment
@@ -167,7 +232,34 @@ ALTER TABLE courier
   REFERENCES vehicle (vehicle_id);
 
 -- ---------- [Furkan] fk for APP_USER, CUSTOMER, SHIPMENT
--- TODO
+
+-- DDL – a STAFF user belongs to a branch
+ALTER TABLE app_user ADD CONSTRAINT fk_app_user_branch
+  FOREIGN KEY (branch_id) REFERENCES branch (branch_id);
+
+-- DDL – every customer profile points to its login account
+ALTER TABLE customer ADD CONSTRAINT fk_customer_user
+  FOREIGN KEY (user_id) REFERENCES app_user (user_id);
+
+-- DDL – the customer who created the shipment
+ALTER TABLE shipment ADD CONSTRAINT fk_shipment_customer
+  FOREIGN KEY (customer_id) REFERENCES customer (customer_id);
+
+-- DDL – branch where the shipment starts (chosen by the customer)
+ALTER TABLE shipment ADD CONSTRAINT fk_shipment_origin_branch
+  FOREIGN KEY (origin_branch_id) REFERENCES branch (branch_id);
+
+-- DDL – branch in the receiver's city (two FKs to the same table)
+ALTER TABLE shipment ADD CONSTRAINT fk_shipment_dest_branch
+  FOREIGN KEY (dest_branch_id) REFERENCES branch (branch_id);
+
+-- DDL – the tariff row that was used to calculate the price
+ALTER TABLE shipment ADD CONSTRAINT fk_shipment_tariff
+  FOREIGN KEY (tariff_id) REFERENCES tariff (tariff_id);
+
+-- DDL – courier assigned by branch staff (nullable until assigned)
+ALTER TABLE shipment ADD CONSTRAINT fk_shipment_courier
+  FOREIGN KEY (courier_id) REFERENCES courier (courier_id);
 
 -- ---------- [Türkay] fk for SHIPMENT_STATUS, DELIVERY, RETURN_REQUEST (ON DELETE CASCADE)
 -- DDL – link SHIPMENT_STATUS rows to their parent shipment (cascade delete when shipment is removed)
