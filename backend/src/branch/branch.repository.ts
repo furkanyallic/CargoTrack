@@ -20,6 +20,7 @@ export interface BranchShipmentItem {
   destBranchName: string;
   courierId: number | null;
   courierName: string | null;
+  lastNote: string | null;
 }
 
 export interface BranchCourierItem {
@@ -30,6 +31,15 @@ export interface BranchCourierItem {
   vehicleId: number | null;
   plateNo: string | null;
   vehicleType: string | null;
+}
+
+export interface BranchShipmentSummary {
+  shipmentId: number;
+  trackingNo: string;
+  currentStatus: ShipmentStatus;
+  courierId: number | null;
+  originBranchId: number;
+  destBranchId: number;
 }
 
 @Injectable()
@@ -61,6 +71,7 @@ export class BranchRepository {
       DEST_BRANCH_NAME: string;
       COURIER_ID: number | null;
       COURIER_NAME: string | null;
+      LAST_NOTE: string | null;
     }>(
       `SELECT
          s.shipment_id,
@@ -84,7 +95,14 @@ export class BranchRepository {
          s.dest_branch_id,
          db.branch_name AS dest_branch_name,
          s.courier_id,
-         c.full_name    AS courier_name
+         c.full_name    AS courier_name,
+         (
+           SELECT ss.note
+           FROM shipment_status ss
+           WHERE ss.shipment_id = s.shipment_id
+           ORDER BY ss.changed_at DESC, ss.status_id DESC
+           FETCH FIRST 1 ROW ONLY
+         ) AS last_note
        FROM shipment s
        JOIN branch ob ON ob.branch_id = s.origin_branch_id
        JOIN branch db ON db.branch_id = s.dest_branch_id
@@ -124,6 +142,7 @@ export class BranchRepository {
       destBranchName: row.DEST_BRANCH_NAME,
       courierId: row.COURIER_ID ?? null,
       courierName: row.COURIER_NAME ?? null,
+      lastNote: row.LAST_NOTE ?? null,
     }));
   }
 
@@ -162,5 +181,159 @@ export class BranchRepository {
       plateNo: row.PLATE_NO ?? null,
       vehicleType: row.VEHICLE_TYPE ?? null,
     }));
+  }
+
+  async findBranchShipmentById(
+    shipmentId: number,
+    branchId: number,
+  ): Promise<BranchShipmentSummary | null> {
+    // DQL – fetch a single shipment belonging to the staff member's branch
+    const result = await this.db.execute<{
+      SHIPMENT_ID: number;
+      TRACKING_NO: string;
+      CURRENT_STATUS: ShipmentStatus;
+      COURIER_ID: number | null;
+      ORIGIN_BRANCH_ID: number;
+      DEST_BRANCH_ID: number;
+    }>(
+      `SELECT shipment_id, tracking_no, current_status, courier_id, origin_branch_id, dest_branch_id
+       FROM shipment
+       WHERE shipment_id = :shipmentId
+         AND (origin_branch_id = :branchId OR dest_branch_id = :branchId)`,
+      { shipmentId, branchId },
+    );
+
+    const row = result.rows?.[0];
+    if (!row) {
+      return null;
+    }
+
+    return {
+      shipmentId: row.SHIPMENT_ID,
+      trackingNo: row.TRACKING_NO,
+      currentStatus: row.CURRENT_STATUS,
+      courierId: row.COURIER_ID ?? null,
+      originBranchId: row.ORIGIN_BRANCH_ID,
+      destBranchId: row.DEST_BRANCH_ID,
+    };
+  }
+
+  async findActiveBranchCourier(
+    courierId: number,
+    branchId: number,
+  ): Promise<{ courierId: number; fullName: string } | null> {
+    // DQL – verify that the selected courier exists, is active, and belongs to the staff's branch
+    const result = await this.db.execute<{
+      COURIER_ID: number;
+      FULL_NAME: string;
+    }>(
+      `SELECT courier_id, full_name
+       FROM courier
+       WHERE courier_id = :courierId
+         AND branch_id = :branchId
+         AND is_active = 'Y'`,
+      { courierId, branchId },
+    );
+
+    const row = result.rows?.[0];
+    if (!row) {
+      return null;
+    }
+
+    return {
+      courierId: row.COURIER_ID,
+      fullName: row.FULL_NAME,
+    };
+  }
+
+  async assignCourierToShipment(
+    shipmentId: number,
+    branchId: number,
+    courierId: number,
+  ): Promise<number> {
+    // DML – assign an active courier to a shipment belonging to the staff's branch
+    const result = await this.db.execute(
+      `UPDATE shipment
+       SET courier_id = :courierId
+       WHERE shipment_id = :shipmentId
+         AND (origin_branch_id = :branchId OR dest_branch_id = :branchId)`,
+      { courierId, shipmentId, branchId },
+    );
+
+    return result.rowsAffected ?? 0;
+  }
+
+  async updateShipmentStatus(input: {
+    shipmentId: number;
+    branchId: number;
+    userId: number;
+    nextStatus: ShipmentStatus;
+    note: string | null;
+    courierId: number | null;
+    receivedByName: string | null;
+  }): Promise<void> {
+    await this.db.withTransaction(async (conn) => {
+      // DML – append a timestamped status record to the shipment history
+      await conn.execute(
+        `INSERT INTO shipment_status (
+           status_id, shipment_id, status_code, branch_id, note, changed_by
+         )
+         VALUES (
+           seq_shipment_status.NEXTVAL, :shipmentId, :status, :branchId, :note, :userId
+         )`,
+        {
+          shipmentId: input.shipmentId,
+          status: input.nextStatus,
+          branchId: input.branchId,
+          note: input.note,
+          userId: input.userId,
+        },
+      );
+
+      // DML – update current_status on the shipment row
+      await conn.execute(
+        `UPDATE shipment
+         SET current_status = :status
+         WHERE shipment_id = :shipmentId`,
+        {
+          status: input.nextStatus,
+          shipmentId: input.shipmentId,
+        },
+      );
+
+      if (input.nextStatus === 'DELIVERED') {
+        // DML – record final delivery details in DELIVERY (at most one per shipment)
+        await conn.execute(
+          `INSERT INTO delivery (
+             delivery_id, shipment_id, courier_id, received_by_name
+           )
+           VALUES (
+             seq_delivery.NEXTVAL, :shipmentId, :courierId, :receivedByName
+           )`,
+          {
+            shipmentId: input.shipmentId,
+            courierId: input.courierId,
+            receivedByName: input.receivedByName,
+          },
+        );
+      }
+
+      if (input.nextStatus === 'RETURNED') {
+        // DML – record return request reason in RETURN_REQUEST (at most one per shipment)
+        await conn.execute(
+          `INSERT INTO return_request (
+             return_id, shipment_id, reason, created_by
+           )
+           VALUES (
+             seq_return_request.NEXTVAL, :shipmentId, :reason, :userId
+           )`,
+          {
+            shipmentId: input.shipmentId,
+            reason: input.note,
+            userId: input.userId,
+          },
+        );
+      }
+    });
   }
 }
