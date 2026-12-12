@@ -20,13 +20,13 @@
 
 -- ---------- [Türkay] seq_shipment_status, seq_delivery, seq_return_request
 -- DDL – create sequence for SHIPMENT_STATUS primary keys
-CREATE SEQUENCE seq_shipment_status START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE seq_shipment_status START WITH 1 INCREMENT BY 1 NOCACHE;
 
 -- DDL – create sequence for DELIVERY primary keys
-CREATE SEQUENCE seq_delivery START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE seq_delivery START WITH 1 INCREMENT BY 1 NOCACHE;
 
 -- DDL – create sequence for RETURN_REQUEST primary keys
-CREATE SEQUENCE seq_return_request START WITH 1 INCREMENT BY 1;
+CREATE SEQUENCE seq_return_request START WITH 1 INCREMENT BY 1 NOCACHE;
 
 -- ---------- [Hasan] seq_branch, seq_vehicle, seq_courier, seq_tariff
 -- TODO
