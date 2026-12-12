@@ -137,9 +137,19 @@ export class AdminController {
     return this.adminService.dropReportView(name);
   }
 
+  @Get('ddl/report-view/:name/preview')
+  previewReportView(@Param('name') name: string) {
+    return this.adminService.previewReportView(name);
+  }
+
   @Post('ddl/archive')
   archiveShipments(@Body() body: any) {
     return this.adminService.archiveShipments(body);
+  }
+
+  @Get('ddl/archive/:year/preview')
+  previewArchiveTable(@Param('year') year: string) {
+    return this.adminService.previewArchiveTable(year);
   }
 
   @Post('ddl/index')

@@ -519,6 +519,37 @@ export class AdminRepository {
     await this.db.execute(ddl);
   }
 
+  async previewReportView(whitelistedName: string) {
+    // DQL – query rows directly from a whitelisted report view for live preview
+    const sql = `SELECT * FROM ${whitelistedName} FETCH FIRST 25 ROWS ONLY`;
+    const result = await this.db.execute(sql);
+    const rows = result.rows || [];
+    const columns =
+      (result.metaData || []).map((m) => m.name) ||
+      (rows[0] ? Object.keys(rows[0]) : []);
+    return { viewName: whitelistedName.toUpperCase(), columns, rows };
+  }
+
+  async previewArchiveTable(year: number) {
+    // DQL – query archived shipment rows from SHIPMENT_ARCHIVE_<year> for live preview
+    const tableName = `shipment_archive_${year}`;
+    const sql = `
+      SELECT shipment_id,
+             tracking_no,
+             current_status,
+             receiver_name,
+             price,
+             TO_CHAR(created_at, 'YYYY-MM-DD') AS created_at
+      FROM ${tableName}
+      ORDER BY shipment_id
+      FETCH FIRST 25 ROWS ONLY
+    `;
+    const result = await this.db.execute(sql);
+    const rows = result.rows || [];
+    const columns = (result.metaData || []).map((m) => m.name);
+    return { tableName: tableName.toUpperCase(), columns, rows };
+  }
+
   async tableExists(tableName: string): Promise<boolean> {
     // DQL – check whether an archive table exists in user_tables
     const sql = `SELECT table_name FROM user_tables WHERE table_name = UPPER(:tableName)`;

@@ -339,6 +339,33 @@ export class AdminService {
     return { dropped: true, viewName: name };
   }
 
+  async previewReportView(rawName: string) {
+    const name = String(rawName ?? '').trim().toLowerCase();
+    if (!REPORT_VIEW_DEFINITIONS[name]) {
+      throw new BadRequestException(
+        `Invalid view name. Allowed views: ${Object.keys(REPORT_VIEW_DEFINITIONS).join(', ')}`,
+      );
+    }
+    const exists = await this.repo.viewExists(name);
+    if (!exists) {
+      throw new NotFoundException(`View '${name}' does not exist.`);
+    }
+    return this.repo.previewReportView(name);
+  }
+
+  async previewArchiveTable(rawYear: string) {
+    const year = parseInt(String(rawYear ?? ''), 10);
+    if (Number.isNaN(year) || year < 2000 || year > 2100) {
+      throw new BadRequestException('year must be an integer between 2000 and 2100.');
+    }
+    const tableName = `shipment_archive_${year}`;
+    const exists = await this.repo.tableExists(tableName);
+    if (!exists) {
+      throw new NotFoundException(`Archive table '${tableName.toUpperCase()}' does not exist.`);
+    }
+    return this.repo.previewArchiveTable(year);
+  }
+
   async archiveShipments(body: any) {
     const year = parseInt(String(body?.year ?? ''), 10);
     if (Number.isNaN(year) || year < 2000 || year > 2100) {

@@ -4,19 +4,45 @@ import {
   Box,
   Button,
   Chip,
+  CircularProgress,
   Divider,
   Paper,
+  Popover,
   Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   TextField,
   Typography,
 } from '@mui/material';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import client from '../../api/client';
+
+function formatCell(value) {
+  if (value === null || value === undefined) return '—';
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
+    return value.slice(0, 10);
+  }
+  return String(value);
+}
 
 export default function DdlPage() {
   const [status, setStatus] = useState({ views: [], archiveTables: [], indexes: [] });
   const [year, setYear] = useState('2025');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  // Floating mini-preview popover state (hover or click)
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [pinned, setPinned] = useState(false);
+  const [previewTitle, setPreviewTitle] = useState('');
+  const [previewSql, setPreviewSql] = useState('');
+  const [previewData, setPreviewData] = useState({ columns: [], rows: [] });
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState('');
 
   const loadStatus = async () => {
     try {
@@ -31,12 +57,36 @@ export default function DdlPage() {
     loadStatus();
   }, []);
 
+  const openPreview = async (event, endpoint, title, sqlText, shouldPin = false) => {
+    const target = event.currentTarget;
+    setAnchorEl(target);
+    if (shouldPin) setPinned(true);
+    setPreviewTitle(title);
+    setPreviewSql(sqlText);
+    setPreviewError('');
+    setPreviewLoading(true);
+    try {
+      const { data } = await client.get(endpoint);
+      setPreviewData({ columns: data.columns || [], rows: data.rows || [] });
+    } catch (err) {
+      setPreviewError(err.response?.data?.message || 'Preview failed');
+      setPreviewData({ columns: [], rows: [] });
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  const closePreview = () => {
+    setAnchorEl(null);
+    setPinned(false);
+  };
+
   const handleCreateView = async (name) => {
     setError('');
     setSuccess('');
     try {
       await client.post('/admin/ddl/report-view', { name });
-      setSuccess(`View '${name}' created (CREATE OR REPLACE VIEW).`);
+      setSuccess(`View '${name}' created (CREATE OR REPLACE VIEW). Hover or click Preview to see its live rows!`);
       await loadStatus();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create view');
@@ -46,6 +96,7 @@ export default function DdlPage() {
   const handleDropView = async (name) => {
     setError('');
     setSuccess('');
+    closePreview();
     try {
       await client.delete(`/admin/ddl/report-view/${name}`);
       setSuccess(`View '${name}' dropped (DROP VIEW).`);
@@ -98,6 +149,8 @@ export default function DdlPage() {
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Manage whitelisted Oracle reporting views stored in <code>user_views</code>.
+          Once created, hover or click <strong>Preview</strong> to inspect live{' '}
+          <code>SELECT *</code> output right inside this page.
         </Typography>
         <Stack spacing={1.5}>
           {status.views.map((v) => (
@@ -106,6 +159,8 @@ export default function DdlPage() {
               direction="row"
               alignItems="center"
               justifyContent="space-between"
+              flexWrap="wrap"
+              gap={1}
               sx={{ p: 1.5, bgcolor: '#fafafa', borderRadius: 1 }}
             >
               <Stack direction="row" spacing={1.5} alignItems="center">
@@ -117,6 +172,39 @@ export default function DdlPage() {
                 />
               </Stack>
               <Stack direction="row" spacing={1}>
+                {v.exists && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    color="info"
+                    startIcon={<VisibilityIcon fontSize="small" />}
+                    onMouseEnter={(e) => {
+                      if (!pinned) {
+                        openPreview(
+                          e,
+                          `/admin/ddl/report-view/${v.name}/preview`,
+                          v.name.toUpperCase(),
+                          `SELECT * FROM ${v.name}`,
+                          false,
+                        );
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      if (!pinned) closePreview();
+                    }}
+                    onClick={(e) =>
+                      openPreview(
+                        e,
+                        `/admin/ddl/report-view/${v.name}/preview`,
+                        v.name.toUpperCase(),
+                        `SELECT * FROM ${v.name}`,
+                        true,
+                      )
+                    }
+                  >
+                    Preview
+                  </Button>
+                )}
                 <Button
                   size="small"
                   variant="contained"
@@ -169,12 +257,46 @@ export default function DdlPage() {
           <Box sx={{ mt: 2 }}>
             <Divider sx={{ mb: 1.5 }} />
             <Typography variant="caption" color="text.secondary" display="block" gutterBottom>
-              Existing archive tables in Oracle (<code>user_tables</code>):
+              Existing archive tables in Oracle (<code>user_tables</code>) — hover or click to preview rows:
             </Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap">
-              {status.archiveTables.map((t) => (
-                <Chip key={t} label={t} size="small" color="info" variant="outlined" />
-              ))}
+              {status.archiveTables.map((t) => {
+                const yr = t.replace('SHIPMENT_ARCHIVE_', '');
+                return (
+                  <Chip
+                    key={t}
+                    icon={<VisibilityIcon />}
+                    label={t}
+                    size="small"
+                    color="info"
+                    variant="outlined"
+                    clickable
+                    onMouseEnter={(e) => {
+                      if (!pinned) {
+                        openPreview(
+                          e,
+                          `/admin/ddl/archive/${yr}/preview`,
+                          t,
+                          `SELECT * FROM ${t.toLowerCase()}`,
+                          false,
+                        );
+                      }
+                    }}
+                    onMouseLeave={() => {
+                      if (!pinned) closePreview();
+                    }}
+                    onClick={(e) =>
+                      openPreview(
+                        e,
+                        `/admin/ddl/archive/${yr}/preview`,
+                        t,
+                        `SELECT * FROM ${t.toLowerCase()}`,
+                        true,
+                      )
+                    }
+                  />
+                );
+              })}
             </Stack>
           </Box>
         )}
@@ -218,6 +340,83 @@ export default function DdlPage() {
           ))}
         </Stack>
       </Paper>
+
+      {/* Floating Mini-Tab Preview Popover */}
+      <Popover
+        open={Boolean(anchorEl)}
+        anchorEl={anchorEl}
+        onClose={closePreview}
+        disableRestoreFocus
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        sx={!pinned ? { pointerEvents: 'none' } : undefined}
+        slotProps={{
+          paper: {
+            sx: {
+              p: 2,
+              mt: 1,
+              maxWidth: 760,
+              maxHeight: 360,
+              overflow: 'auto',
+              boxShadow: 6,
+              border: '1px solid #d0d7de',
+            },
+          },
+        }}
+      >
+        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
+          <Box>
+            <Typography variant="subtitle2" fontWeight={700}>
+              {previewTitle} ({previewData.rows.length} rows)
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              <code>{previewSql}</code>
+            </Typography>
+          </Box>
+          {pinned && (
+            <Button size="small" onClick={closePreview}>
+              Close
+            </Button>
+          )}
+        </Stack>
+
+        {previewLoading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+            <CircularProgress size={24} />
+          </Box>
+        ) : previewError ? (
+          <Alert severity="error">{previewError}</Alert>
+        ) : previewData.rows.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">
+            No rows returned.
+          </Typography>
+        ) : (
+          <TableContainer>
+            <Table size="small">
+              <TableHead>
+                <TableRow>
+                  {previewData.columns.map((col) => (
+                    <TableCell key={col} sx={{ whiteSpace: 'nowrap', fontWeight: 700, fontSize: 12 }}>
+                      {col}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {previewData.rows.map((row, idx) => (
+                  <TableRow key={idx}>
+                    {previewData.columns.map((col) => (
+                      <TableCell key={col} sx={{ whiteSpace: 'nowrap', fontSize: 12 }}>
+                        {formatCell(row[col])}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+      </Popover>
     </Stack>
   );
 }
