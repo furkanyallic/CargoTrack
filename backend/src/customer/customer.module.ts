@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { CustomerController } from './customer.controller';
+import { CustomerService } from './customer.service';
+import { CustomerRepository } from './customer.repository';
 
-// Customer module placeholder (public /branches, /track + customer /shipments) – Furkan
-@Module({})
+@Module({
+  controllers: [CustomerController],
+  providers: [CustomerService, CustomerRepository],
+})
 export class CustomerModule {}
