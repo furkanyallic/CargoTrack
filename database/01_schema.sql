@@ -22,7 +22,17 @@
 -- TODO
 
 -- ---------- [Hasan] seq_branch, seq_vehicle, seq_courier, seq_tariff
--- TODO
+-- DDL – create sequence for BRANCH primary keys
+CREATE SEQUENCE seq_branch START WITH 1 INCREMENT BY 1 NOCACHE;
+
+-- DDL – create sequence for VEHICLE primary keys
+CREATE SEQUENCE seq_vehicle START WITH 1 INCREMENT BY 1 NOCACHE;
+
+-- DDL – create sequence for COURIER primary keys
+CREATE SEQUENCE seq_courier START WITH 1 INCREMENT BY 1 NOCACHE;
+
+-- DDL – create sequence for TARIFF primary keys
+CREATE SEQUENCE seq_tariff START WITH 1 INCREMENT BY 1 NOCACHE;
 
 
 -- =====================================================================
@@ -30,7 +40,54 @@
 -- =====================================================================
 
 -- ---------- [Hasan] BRANCH, VEHICLE, COURIER, TARIFF
--- TODO
+-- DDL – create BRANCH table to store company branch locations and contact details
+CREATE TABLE branch (
+  branch_id    NUMBER         NOT NULL,
+  branch_name  VARCHAR2(100)  NOT NULL,
+  city         VARCHAR2(60)   NOT NULL,
+  address      VARCHAR2(255)  NOT NULL,
+  phone        VARCHAR2(20),
+  CONSTRAINT pk_branch PRIMARY KEY (branch_id),
+  CONSTRAINT uq_branch_name UNIQUE (branch_name)
+);
+
+-- DDL – create VEHICLE table to store delivery vehicles belonging to branches
+CREATE TABLE vehicle (
+  vehicle_id    NUMBER        NOT NULL,
+  plate_no      VARCHAR2(20)  NOT NULL,
+  vehicle_type  VARCHAR2(20)  NOT NULL,
+  branch_id     NUMBER        NOT NULL,
+  CONSTRAINT pk_vehicle PRIMARY KEY (vehicle_id),
+  CONSTRAINT uq_vehicle_plate UNIQUE (plate_no),
+  CONSTRAINT chk_vehicle_type CHECK (vehicle_type IN ('VAN', 'TRUCK', 'MOTORCYCLE'))
+);
+
+-- DDL – create COURIER table to store courier records assigned to branches and optional vehicles
+CREATE TABLE courier (
+  courier_id  NUMBER         NOT NULL,
+  full_name   VARCHAR2(100)  NOT NULL,
+  phone       VARCHAR2(20)   NOT NULL,
+  branch_id   NUMBER         NOT NULL,
+  vehicle_id  NUMBER,
+  is_active   CHAR(1)        DEFAULT 'Y' NOT NULL,
+  CONSTRAINT pk_courier PRIMARY KEY (courier_id),
+  CONSTRAINT chk_courier_active CHECK (is_active IN ('Y', 'N'))
+);
+
+-- DDL – create TARIFF table to store weight-based pricing rules for LOCAL and DOMESTIC zones
+CREATE TABLE tariff (
+  tariff_id      NUMBER        NOT NULL,
+  tariff_zone    VARCHAR2(20)  NOT NULL,
+  weight_min_kg  NUMBER(8, 2)  NOT NULL,
+  weight_max_kg  NUMBER(8, 2)  NOT NULL,
+  price          NUMBER(10, 2) NOT NULL,
+  CONSTRAINT pk_tariff PRIMARY KEY (tariff_id),
+  CONSTRAINT chk_tariff_zone CHECK (tariff_zone IN ('LOCAL', 'DOMESTIC')),
+  CONSTRAINT chk_tariff_weight_min CHECK (weight_min_kg >= 0),
+  CONSTRAINT chk_tariff_weight_range CHECK (weight_max_kg > weight_min_kg),
+  CONSTRAINT chk_tariff_price CHECK (price > 0),
+  CONSTRAINT uq_tariff_zone_min UNIQUE (tariff_zone, weight_min_kg)
+);
 
 -- ---------- [Furkan] APP_USER, CUSTOMER, SHIPMENT
 -- TODO
@@ -44,7 +101,20 @@
 -- =====================================================================
 
 -- ---------- [Hasan] fk for VEHICLE, COURIER
--- TODO
+-- DDL – link each vehicle to the branch that owns it
+ALTER TABLE vehicle
+  ADD CONSTRAINT fk_vehicle_branch FOREIGN KEY (branch_id)
+  REFERENCES branch (branch_id);
+
+-- DDL – link each courier to the branch they work for
+ALTER TABLE courier
+  ADD CONSTRAINT fk_courier_branch FOREIGN KEY (branch_id)
+  REFERENCES branch (branch_id);
+
+-- DDL – optionally link a courier to a vehicle
+ALTER TABLE courier
+  ADD CONSTRAINT fk_courier_vehicle FOREIGN KEY (vehicle_id)
+  REFERENCES vehicle (vehicle_id);
 
 -- ---------- [Furkan] fk for APP_USER, CUSTOMER, SHIPMENT
 -- TODO
@@ -58,4 +128,26 @@
 -- =====================================================================
 
 -- ---------- [Hasan] indexes
--- TODO
+-- DDL – index BRANCH.city to speed up destination branch lookups by receiver city
+CREATE INDEX idx_branch_city ON branch (city);
+
+-- DDL – index VEHICLE.branch_id to speed up branch vehicle listings
+CREATE INDEX idx_vehicle_branch ON vehicle (branch_id);
+
+-- DDL – index COURIER.branch_id to speed up branch courier listings
+CREATE INDEX idx_courier_branch ON courier (branch_id);
+
+-- DDL – index SHIPMENT.customer_id to speed up customer shipment listing
+CREATE INDEX idx_shipment_customer ON shipment (customer_id);
+
+-- DDL – index SHIPMENT.origin_branch_id to speed up branch shipment filtering
+CREATE INDEX idx_shipment_origin_branch ON shipment (origin_branch_id);
+
+-- DDL – index SHIPMENT.dest_branch_id to speed up destination branch shipment filtering
+CREATE INDEX idx_shipment_dest_branch ON shipment (dest_branch_id);
+
+-- DDL – index SHIPMENT.current_status to speed up status filtering and delayed shipment reports
+CREATE INDEX idx_shipment_status ON shipment (current_status);
+
+-- DDL – index SHIPMENT_STATUS.shipment_id to speed up tracking timeline queries
+CREATE INDEX idx_ss_shipment ON shipment_status (shipment_id);
