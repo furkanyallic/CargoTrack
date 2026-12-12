@@ -261,7 +261,186 @@ VALUES (seq_shipment.NEXTVAL, 'CT' || LPAD(seq_tracking_no.NEXTVAL, 10, '0'), 3,
         1.2, 1, 60, 'DELIVERED', 6, TO_DATE('2025-06-10 10:00', 'YYYY-MM-DD HH24:MI'), DATE '2025-06-11');
 
 -- ---------- [Türkay] SHIPMENT_STATUS, DELIVERY, RETURN_REQUEST
--- TODO
+-- Status history rows match each shipment's created_at..current_status timeline.
+-- Active shipments (1..9) use SYSDATE-relative timestamps; finished shipments (10..15) use fixed timestamps.
+
+-- DML – shipment 1 (CREATED)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 1, 'CREATED', 1, 'Gönderi müşteri tarafından oluşturuldu', 6, CAST(SYSDATE - 2/24 AS TIMESTAMP));
+
+-- DML – shipment 2 (CREATED)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 2, 'CREATED', 1, 'Gönderi müşteri tarafından oluşturuldu', 6, CAST(SYSDATE - 1/24 AS TIMESTAMP));
+
+-- DML – shipment 3 (CREATED -> ACCEPTED)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 3, 'CREATED', 1, 'Gönderi müşteri tarafından oluşturuldu', 6, CAST(TRUNC(SYSDATE) - 1 + 10/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 3, 'ACCEPTED', 1, 'Ankara Merkez şubesinde kabul edildi', 2, CAST(TRUNC(SYSDATE) - 1 + 13/24 AS TIMESTAMP));
+
+-- DML – shipment 4 (CREATED -> ACCEPTED -> IN_TRANSIT, on time)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 4, 'CREATED', 2, 'Gönderi müşteri tarafından oluşturuldu', 7, CAST(TRUNC(SYSDATE) - 2 + 10/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 4, 'ACCEPTED', 2, 'İstanbul Kadıköy şubesinde kabul edildi', 3, CAST(TRUNC(SYSDATE) - 2 + 12/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 4, 'IN_TRANSIT', 2, 'İzmir aktarma aracına yüklendi', 3, CAST(TRUNC(SYSDATE) - 1 + 8/24 AS TIMESTAMP));
+
+-- DML – shipment 5 (CREATED -> ACCEPTED -> IN_TRANSIT, delayed)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 5, 'CREATED', 2, 'Gönderi müşteri tarafından oluşturuldu', 7, CAST(TRUNC(SYSDATE) - 6 + 11/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 5, 'ACCEPTED', 2, 'İstanbul Kadıköy şubesinde kabul edildi', 3, CAST(TRUNC(SYSDATE) - 6 + 14/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 5, 'IN_TRANSIT', 2, 'Ankara aktarma aracına yüklendi', 3, CAST(TRUNC(SYSDATE) - 5 + 9/24 AS TIMESTAMP));
+
+-- DML – shipment 6 (CREATED -> ARRIVED_AT_BRANCH, on time)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 6, 'CREATED', 2, 'Gönderi müşteri tarafından oluşturuldu', 7, CAST(TRUNC(SYSDATE) - 3 + 14/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 6, 'ACCEPTED', 2, 'İstanbul Kadıköy şubesinde kabul edildi', 3, CAST(TRUNC(SYSDATE) - 3 + 16/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 6, 'IN_TRANSIT', 2, 'Ankara hattına sevk edildi', 3, CAST(TRUNC(SYSDATE) - 2 + 9/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 6, 'ARRIVED_AT_BRANCH', 1, 'Ankara Merkez şubesine ulaştı', 2, CAST(TRUNC(SYSDATE) - 1 + 15/24 AS TIMESTAMP));
+
+-- DML – shipment 7 (CREATED -> ARRIVED_AT_BRANCH, delayed)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 7, 'CREATED', 3, 'Gönderi müşteri tarafından oluşturuldu', 8, CAST(TRUNC(SYSDATE) - 5 + 9/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 7, 'ACCEPTED', 3, 'İzmir Konak şubesinde kabul edildi', 4, CAST(TRUNC(SYSDATE) - 5 + 11/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 7, 'IN_TRANSIT', 3, 'Ankara hattına sevk edildi', 4, CAST(TRUNC(SYSDATE) - 4 + 8/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 7, 'ARRIVED_AT_BRANCH', 1, 'Ankara Merkez şubesine ulaştı', 2, CAST(TRUNC(SYSDATE) - 1 + 11/24 AS TIMESTAMP));
+
+-- DML – shipment 8 (CREATED -> OUT_FOR_DELIVERY, courier 1)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 8, 'CREATED', 1, 'Gönderi müşteri tarafından oluşturuldu', 6, CAST(TRUNC(SYSDATE) - 1 + 10/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 8, 'ACCEPTED', 1, 'Ankara Merkez şubesinde kabul edildi', 2, CAST(TRUNC(SYSDATE) - 1 + 12/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 8, 'IN_TRANSIT', 1, 'Şehir içi transfer sürecinde', 2, CAST(TRUNC(SYSDATE) - 1 + 15/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 8, 'ARRIVED_AT_BRANCH', 1, 'Dağıtım biriminde hazırlandı', 2, CAST(TRUNC(SYSDATE) - 1 + 17/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 8, 'OUT_FOR_DELIVERY', 1, 'Kurye Ahmet Kaya ile dağıtıma çıktı', 2, CAST(TRUNC(SYSDATE) + 8/24 AS TIMESTAMP));
+
+-- DML – shipment 9 (CREATED -> OUT_FOR_DELIVERY, courier 2)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 9, 'CREATED', 2, 'Gönderi müşteri tarafından oluşturuldu', 7, CAST(TRUNC(SYSDATE) - 3 + 9/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 9, 'ACCEPTED', 2, 'İstanbul Kadıköy şubesinde kabul edildi', 3, CAST(TRUNC(SYSDATE) - 3 + 11/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 9, 'IN_TRANSIT', 2, 'Ankara hattına sevk edildi', 3, CAST(TRUNC(SYSDATE) - 2 + 8/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 9, 'ARRIVED_AT_BRANCH', 1, 'Ankara Merkez şubesine ulaştı', 2, CAST(TRUNC(SYSDATE) - 1 + 14/24 AS TIMESTAMP));
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 9, 'OUT_FOR_DELIVERY', 1, 'Kurye Burak Tekin ile dağıtıma çıktı', 2, CAST(TRUNC(SYSDATE) + 8/24 AS TIMESTAMP));
+
+-- DML – shipment 10 (CREATED -> DELIVERED, October 2026)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 10, 'CREATED', 3, 'Gönderi müşteri tarafından oluşturuldu', 8, TIMESTAMP '2026-10-08 10:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 10, 'ACCEPTED', 3, 'İzmir Konak şubesinde kabul edildi', 4, TIMESTAMP '2026-10-08 13:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 10, 'IN_TRANSIT', 3, 'Ankara hattına sevk edildi', 4, TIMESTAMP '2026-10-09 08:30:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 10, 'ARRIVED_AT_BRANCH', 1, 'Ankara Merkez şubesine ulaştı', 2, TIMESTAMP '2026-10-10 11:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 10, 'OUT_FOR_DELIVERY', 1, 'Kurye Ahmet Kaya ile dağıtıma çıktı', 2, TIMESTAMP '2026-10-10 13:30:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 10, 'DELIVERED', 1, 'Alıcıya teslim edildi', 2, TIMESTAMP '2026-10-10 16:00:00');
+
+-- DML – shipment 11 (CREATED -> DELIVERED, November 2026)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 11, 'CREATED', 1, 'Gönderi müşteri tarafından oluşturuldu', 6, TIMESTAMP '2026-11-05 09:30:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 11, 'ACCEPTED', 1, 'Ankara Merkez şubesinde kabul edildi', 2, TIMESTAMP '2026-11-05 11:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 11, 'IN_TRANSIT', 1, 'Şehir içi transfer sürecinde', 2, TIMESTAMP '2026-11-05 14:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 11, 'ARRIVED_AT_BRANCH', 1, 'Dağıtım biriminde hazırlandı', 2, TIMESTAMP '2026-11-05 16:30:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 11, 'OUT_FOR_DELIVERY', 1, 'Kurye Ahmet Kaya ile dağıtıma çıktı', 2, TIMESTAMP '2026-11-06 09:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 11, 'DELIVERED', 1, 'Alıcıya teslim edildi', 2, TIMESTAMP '2026-11-06 14:30:00');
+
+-- DML – shipment 12 (CREATED -> DELIVERED, November 2026)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 12, 'CREATED', 2, 'Gönderi müşteri tarafından oluşturuldu', 7, TIMESTAMP '2026-11-20 13:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 12, 'ACCEPTED', 2, 'İstanbul Kadıköy şubesinde kabul edildi', 3, TIMESTAMP '2026-11-20 15:30:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 12, 'IN_TRANSIT', 2, 'Ankara hattına sevk edildi', 3, TIMESTAMP '2026-11-21 09:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 12, 'ARRIVED_AT_BRANCH', 1, 'Ankara Merkez şubesine ulaştı', 2, TIMESTAMP '2026-11-22 10:30:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 12, 'OUT_FOR_DELIVERY', 1, 'Kurye Ahmet Kaya ile dağıtıma çıktı', 2, TIMESTAMP '2026-11-23 08:30:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 12, 'DELIVERED', 1, 'Alıcıya teslim edildi', 2, TIMESTAMP '2026-11-23 13:00:00');
+
+-- DML – shipment 13 (CREATED -> DELIVERED, December 2026)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 13, 'CREATED', 1, 'Gönderi müşteri tarafından oluşturuldu', 6, TIMESTAMP '2026-12-02 11:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 13, 'ACCEPTED', 1, 'Ankara Merkez şubesinde kabul edildi', 2, TIMESTAMP '2026-12-02 14:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 13, 'IN_TRANSIT', 1, 'İstanbul hattına sevk edildi', 2, TIMESTAMP '2026-12-03 08:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 13, 'ARRIVED_AT_BRANCH', 2, 'İstanbul Kadıköy şubesine ulaştı', 3, TIMESTAMP '2026-12-04 10:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 13, 'OUT_FOR_DELIVERY', 2, 'Kurye Deniz Yıldız ile dağıtıma çıktı', 3, TIMESTAMP '2026-12-04 13:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 13, 'DELIVERED', 2, 'Alıcıya teslim edildi', 3, TIMESTAMP '2026-12-04 17:00:00');
+
+-- DML – shipment 14 (CREATED -> RETURNED, November 2026)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 14, 'CREATED', 1, 'Gönderi müşteri tarafından oluşturuldu', 6, TIMESTAMP '2026-11-25 10:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 14, 'ACCEPTED', 1, 'Ankara Merkez şubesinde kabul edildi', 2, TIMESTAMP '2026-11-25 13:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 14, 'IN_TRANSIT', 1, 'İzmir hattına sevk edildi', 2, TIMESTAMP '2026-11-26 08:30:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 14, 'ARRIVED_AT_BRANCH', 3, 'İzmir Konak şubesine ulaştı', 4, TIMESTAMP '2026-11-27 11:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 14, 'OUT_FOR_DELIVERY', 3, 'Kurye Fatih Mert ile dağıtıma çıktı', 4, TIMESTAMP '2026-11-28 09:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 14, 'RETURNED', 3, 'Alıcı adreste bulunamadı, 2 kez teslimat denendi', 4, TIMESTAMP '2026-11-28 16:30:00');
+
+-- DML – shipment 15 (CREATED -> DELIVERED, June 2025 archive test)
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 15, 'CREATED', 3, 'Gönderi müşteri tarafından oluşturuldu', 8, TIMESTAMP '2025-06-10 10:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 15, 'ACCEPTED', 3, 'İzmir Konak şubesinde kabul edildi', 4, TIMESTAMP '2025-06-10 11:30:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 15, 'IN_TRANSIT', 3, 'Şehir içi transfer sürecinde', 4, TIMESTAMP '2025-06-10 14:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 15, 'ARRIVED_AT_BRANCH', 3, 'Dağıtım biriminde hazırlandı', 4, TIMESTAMP '2025-06-10 16:30:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 15, 'OUT_FOR_DELIVERY', 3, 'Kurye Fatih Mert ile dağıtıma çıktı', 4, TIMESTAMP '2025-06-11 09:00:00');
+INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
+VALUES (seq_shipment_status.NEXTVAL, 15, 'DELIVERED', 3, 'Alıcıya teslim edildi', 4, TIMESTAMP '2025-06-11 14:00:00');
+
+-- DML – DELIVERY records for all DELIVERED shipments (10, 11, 12, 13, 15)
+INSERT INTO delivery (delivery_id, shipment_id, courier_id, delivered_at, received_by_name)
+VALUES (seq_delivery.NEXTVAL, 10, 1, TO_DATE('2026-10-10 16:00', 'YYYY-MM-DD HH24:MI'), 'Oya Erdem');
+
+INSERT INTO delivery (delivery_id, shipment_id, courier_id, delivered_at, received_by_name)
+VALUES (seq_delivery.NEXTVAL, 11, 1, TO_DATE('2026-11-06 14:30', 'YYYY-MM-DD HH24:MI'), 'Kemal Aydemir');
+
+INSERT INTO delivery (delivery_id, shipment_id, courier_id, delivered_at, received_by_name)
+VALUES (seq_delivery.NEXTVAL, 12, 1, TO_DATE('2026-11-23 13:00', 'YYYY-MM-DD HH24:MI'), 'Nur Tekin');
+
+INSERT INTO delivery (delivery_id, shipment_id, courier_id, delivered_at, received_by_name)
+VALUES (seq_delivery.NEXTVAL, 13, 4, TO_DATE('2026-12-04 17:00', 'YYYY-MM-DD HH24:MI'), 'Serkan Doğan');
+
+INSERT INTO delivery (delivery_id, shipment_id, courier_id, delivered_at, received_by_name)
+VALUES (seq_delivery.NEXTVAL, 15, 6, TO_DATE('2025-06-11 14:00', 'YYYY-MM-DD HH24:MI'), 'Tolga Ersoy');
+
+-- DML – RETURN_REQUEST record for the RETURNED shipment (14)
+INSERT INTO return_request (return_id, shipment_id, reason, created_by, created_at)
+VALUES (seq_return_request.NEXTVAL, 14, 'Alıcı adreste bulunamadı, 2 kez teslimat denendi', 4, TO_DATE('2026-11-28 16:30', 'YYYY-MM-DD HH24:MI'));
 
 
 COMMIT;
