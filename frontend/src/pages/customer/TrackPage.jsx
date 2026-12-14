@@ -19,6 +19,7 @@ import {
 import SearchIcon from '@mui/icons-material/Search';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import client from '../../api/client';
+import { formatStatus } from '../../utils/statusLabels';
 
 const STATUS_COLOR = {
   CREATED: 'default',
@@ -156,7 +157,7 @@ export default function TrackPage() {
                 </Typography>
               </Box>
               <Chip
-                label={result.currentStatus}
+                label={formatStatus(result.currentStatus)}
                 color={STATUS_COLOR[result.currentStatus] || 'default'}
                 sx={{ fontWeight: 600 }}
               />
@@ -218,7 +219,7 @@ export default function TrackPage() {
                       <StepLabel>
                         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
                           <Chip
-                            label={step.statusCode}
+                            label={formatStatus(step.statusCode)}
                             size="small"
                             color={STATUS_COLOR[step.statusCode] || 'default'}
                           />

@@ -36,6 +36,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import client from '../../api/client';
+import { formatStatus } from '../../utils/statusLabels';
 
 const STATUSES = [
   'CREATED',
@@ -314,7 +315,7 @@ export default function CustomerHomePage() {
             <MenuItem value="">All Statuses</MenuItem>
             {STATUSES.map((s) => (
               <MenuItem key={s} value={s}>
-                {s}
+                {formatStatus(s)}
               </MenuItem>
             ))}
           </TextField>
@@ -429,7 +430,7 @@ export default function CustomerHomePage() {
                     </TableCell>
                     <TableCell>
                       <Chip
-                        label={s.currentStatus}
+                        label={formatStatus(s.currentStatus)}
                         size="small"
                         color={STATUS_COLOR[s.currentStatus] || 'default'}
                       />
@@ -484,7 +485,7 @@ export default function CustomerHomePage() {
             </Typography>
             {detail && (
               <Chip
-                label={detail.currentStatus}
+                label={formatStatus(detail.currentStatus)}
                 size="small"
                 color={STATUS_COLOR[detail.currentStatus] || 'default'}
               />
@@ -598,7 +599,7 @@ export default function CustomerHomePage() {
                       <StepLabel>
                         <Stack direction="row" spacing={1} alignItems="center">
                           <Chip
-                            label={step.statusCode}
+                            label={formatStatus(step.statusCode)}
                             size="small"
                             color={STATUS_COLOR[step.statusCode] || 'default'}
                           />
