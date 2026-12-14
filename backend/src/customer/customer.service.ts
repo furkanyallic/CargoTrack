@@ -13,6 +13,13 @@ export interface CreateShipmentBody {
   weightKg?: number | string;
 }
 
+export interface UpdateProfileBody {
+  fullName?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+}
+
 @Injectable()
 export class CustomerService {
   constructor(private readonly customerRepo: CustomerRepository) {}
@@ -37,6 +44,68 @@ export class CustomerService {
     return {
       ...header,
       timeline,
+    };
+  }
+
+  async getTariffQuote(query: {
+    originBranchId?: string;
+    receiverCity?: string;
+    weightKg?: string;
+  }) {
+    const originBranchId = Number(query.originBranchId);
+    const receiverCity = query.receiverCity?.trim();
+    const weightKg = Number(query.weightKg);
+
+    if (
+      !Number.isInteger(originBranchId) ||
+      originBranchId <= 0 ||
+      !receiverCity ||
+      !Number.isFinite(weightKg) ||
+      weightKg <= 0
+    ) {
+      throw new BadRequestException(
+        'originBranchId, receiverCity and a positive weightKg are required',
+      );
+    }
+
+    const originBranch = await this.customerRepo.findBranchById(originBranchId);
+    if (!originBranch) {
+      throw new BadRequestException('Selected origin branch does not exist');
+    }
+
+    const destBranch = await this.customerRepo.findDestBranchByCity(receiverCity);
+    if (!destBranch) {
+      throw new BadRequestException(
+        `No branch available in receiver city: ${receiverCity}`,
+      );
+    }
+
+    const zone: 'LOCAL' | 'DOMESTIC' =
+      originBranch.city.toLocaleLowerCase('tr-TR') ===
+      destBranch.city.toLocaleLowerCase('tr-TR')
+        ? 'LOCAL'
+        : 'DOMESTIC';
+
+    const tariff = await this.customerRepo.findTariffForWeight(zone, weightKg);
+    if (!tariff) {
+      throw new BadRequestException('Weight out of tariff range');
+    }
+
+    const deliveryDays = zone === 'LOCAL' ? 1 : 3;
+    const expectedDate = new Date();
+    expectedDate.setDate(expectedDate.getDate() + deliveryDays);
+    const expectedDelivery = expectedDate.toISOString().slice(0, 10);
+
+    return {
+      originBranchName: originBranch.branchName,
+      originCity: originBranch.city,
+      destBranchName: destBranch.branchName,
+      destCity: destBranch.city,
+      zone,
+      weightKg,
+      price: tariff.price,
+      deliveryDays,
+      expectedDelivery,
     };
   }
 
@@ -148,6 +217,24 @@ export class CustomerService {
     });
   }
 
+  async getMyShipmentDetail(userId: number, rawShipmentId: string) {
+    const shipmentId = Number(rawShipmentId);
+    if (!Number.isInteger(shipmentId) || shipmentId <= 0) {
+      throw new BadRequestException('Invalid shipment ID');
+    }
+
+    const detail = await this.customerRepo.findOwnedShipmentDetail(shipmentId, userId);
+    if (!detail) {
+      throw new NotFoundException('Shipment not found');
+    }
+
+    const timeline = await this.customerRepo.findTrackingTimeline(detail.trackingNo);
+    return {
+      ...detail,
+      timeline,
+    };
+  }
+
   async cancelShipment(userId: number, rawShipmentId: string) {
     const shipmentId = Number(rawShipmentId);
     if (!Number.isInteger(shipmentId) || shipmentId <= 0) {
@@ -174,5 +261,49 @@ export class CustomerService {
     }
 
     return { deleted: true, shipmentId };
+  }
+
+  async getProfile(userId: number) {
+    const profile = await this.customerRepo.findProfileByUserId(userId);
+    if (!profile) {
+      throw new NotFoundException('Customer profile not found');
+    }
+    return profile;
+  }
+
+  async updateProfile(userId: number, body: UpdateProfileBody) {
+    const fullName = body.fullName?.trim();
+    const phone = body.phone?.trim();
+    const address = body.address?.trim();
+    const city = body.city?.trim();
+
+    if (!fullName || !phone || !address || !city) {
+      throw new BadRequestException('fullName, phone, address and city are required');
+    }
+
+    if (!/^[0-9]{10,11}$/.test(phone)) {
+      throw new BadRequestException('Phone must be 10 or 11 digits (e.g. 05321234567)');
+    }
+
+    try {
+      const updated = await this.customerRepo.updateProfileByUserId({
+        userId,
+        fullName,
+        phone,
+        address,
+        city,
+      });
+
+      if (updated === 0) {
+        throw new NotFoundException('Customer profile not found');
+      }
+
+      return this.customerRepo.findProfileByUserId(userId);
+    } catch (err: any) {
+      if (err?.errorNum === 2290) {
+        throw new BadRequestException('Invalid phone format (must be 10-11 digits)');
+      }
+      throw err;
+    }
   }
 }

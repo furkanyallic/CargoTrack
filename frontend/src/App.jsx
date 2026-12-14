@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { getHomePathForRole, useAuth } from './auth/AuthContext';
 import ProtectedRoute from './auth/ProtectedRoute';
 import Layout from './components/Layout';
+import HomePage from './pages/HomePage';
 import HealthPage from './pages/HealthPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
@@ -10,19 +10,11 @@ import CustomerRoutes from './pages/customer/CustomerRoutes';
 import BranchRoutes from './pages/branch/BranchRoutes';
 import AdminRoutes from './pages/admin/AdminRoutes';
 
-function HomeRedirect() {
-  const { isAuthenticated, user } = useAuth();
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-  return <Navigate to={getHomePathForRole(user.role)} replace />;
-}
-
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<HomeRedirect />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/health" element={<HealthPage />} />
         <Route path="/track" element={<TrackPage />} />
         <Route path="/login" element={<LoginPage />} />

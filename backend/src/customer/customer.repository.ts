@@ -59,6 +59,51 @@ export interface MyShipmentsFilter {
   toDate: string | null;
 }
 
+export interface CustomerProfile {
+  customerId: number;
+  email: string;
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+  memberSince: string;
+}
+
+export interface UpdateProfileInput {
+  userId: number;
+  fullName: string;
+  phone: string;
+  address: string;
+  city: string;
+}
+
+export interface ShipmentDetailRecord {
+  shipmentId: number;
+  trackingNo: string;
+  senderName: string;
+  senderPhone: string;
+  senderCity: string;
+  originBranchName: string;
+  originCity: string;
+  destBranchName: string;
+  destCity: string;
+  receiverName: string;
+  receiverPhone: string;
+  receiverAddress: string;
+  receiverCity: string;
+  weightKg: number;
+  price: number;
+  tariffZone: string;
+  currentStatus: string;
+  courierName: string | null;
+  courierPhone: string | null;
+  deliveredAt: string | null;
+  receivedByName: string | null;
+  returnReason: string | null;
+  createdAt: string;
+  expectedDelivery: string | null;
+}
+
 export interface TrackingHeader {
   trackingNo: string;
   originBranchName: string;
@@ -455,5 +500,163 @@ export class CustomerRepository {
     );
 
     return result.rowsAffected ?? 0;
+  }
+
+  async findProfileByUserId(userId: number): Promise<CustomerProfile | null> {
+    // DQL – fetch customer profile joined with APP_USER for email and registration date
+    const result = await this.db.execute<{
+      CUSTOMER_ID: number;
+      EMAIL: string;
+      FULL_NAME: string;
+      PHONE: string;
+      ADDRESS: string;
+      CITY: string;
+      MEMBER_SINCE: string;
+    }>(
+      `SELECT c.customer_id,
+              u.email,
+              c.full_name,
+              c.phone,
+              c.address,
+              c.city,
+              TO_CHAR(u.created_at, 'YYYY-MM-DD') AS member_since
+       FROM customer c
+       JOIN app_user u ON u.user_id = c.user_id
+       WHERE c.user_id = :userId`,
+      { userId },
+    );
+
+    const row = result.rows?.[0];
+    if (!row) return null;
+
+    return {
+      customerId: row.CUSTOMER_ID,
+      email: row.EMAIL,
+      fullName: row.FULL_NAME,
+      phone: row.PHONE,
+      address: row.ADDRESS,
+      city: row.CITY,
+      memberSince: row.MEMBER_SINCE,
+    };
+  }
+
+  async updateProfileByUserId(input: UpdateProfileInput): Promise<number> {
+    // DML – update the logged-in customer's contact and address information in CUSTOMER
+    const result = await this.db.execute(
+      `UPDATE customer
+       SET full_name = :fullName,
+           phone     = :phone,
+           address   = :address,
+           city      = :city
+       WHERE user_id = :userId`,
+      {
+        userId: input.userId,
+        fullName: input.fullName,
+        phone: input.phone,
+        address: input.address,
+        city: input.city,
+      },
+    );
+
+    return result.rowsAffected ?? 0;
+  }
+
+  async findOwnedShipmentDetail(
+    shipmentId: number,
+    userId: number,
+  ): Promise<ShipmentDetailRecord | null> {
+    // DQL – fetch full shipment details owned by the customer using JOINs (customer, branches, tariff) and LEFT OUTER JOINs (courier, delivery, return_request)
+    const result = await this.db.execute<{
+      SHIPMENT_ID: number;
+      TRACKING_NO: string;
+      SENDER_NAME: string;
+      SENDER_PHONE: string;
+      SENDER_CITY: string;
+      ORIGIN_BRANCH_NAME: string;
+      ORIGIN_CITY: string;
+      DEST_BRANCH_NAME: string;
+      DEST_CITY: string;
+      RECEIVER_NAME: string;
+      RECEIVER_PHONE: string;
+      RECEIVER_ADDRESS: string;
+      RECEIVER_CITY: string;
+      WEIGHT_KG: number;
+      PRICE: number;
+      TARIFF_ZONE: string;
+      CURRENT_STATUS: string;
+      COURIER_NAME: string | null;
+      COURIER_PHONE: string | null;
+      DELIVERED_AT: string | null;
+      RECEIVED_BY_NAME: string | null;
+      RETURN_REASON: string | null;
+      CREATED_AT: string;
+      EXPECTED_DELIVERY: string | null;
+    }>(
+      `SELECT s.shipment_id,
+              s.tracking_no,
+              c.full_name   AS sender_name,
+              c.phone       AS sender_phone,
+              c.city        AS sender_city,
+              ob.branch_name AS origin_branch_name,
+              ob.city        AS origin_city,
+              db.branch_name AS dest_branch_name,
+              db.city        AS dest_city,
+              s.receiver_name,
+              s.receiver_phone,
+              s.receiver_address,
+              s.receiver_city,
+              s.weight_kg,
+              s.price,
+              t.tariff_zone,
+              s.current_status,
+              cr.full_name   AS courier_name,
+              cr.phone       AS courier_phone,
+              TO_CHAR(d.delivered_at, 'YYYY-MM-DD HH24:MI') AS delivered_at,
+              d.received_by_name,
+              rr.reason      AS return_reason,
+              TO_CHAR(s.created_at, 'YYYY-MM-DD HH24:MI')   AS created_at,
+              TO_CHAR(s.expected_delivery, 'YYYY-MM-DD')    AS expected_delivery
+       FROM shipment s
+       JOIN customer c ON c.customer_id = s.customer_id
+       JOIN branch ob  ON ob.branch_id  = s.origin_branch_id
+       JOIN branch db  ON db.branch_id  = s.dest_branch_id
+       JOIN tariff t   ON t.tariff_id   = s.tariff_id
+       LEFT OUTER JOIN courier cr        ON cr.courier_id  = s.courier_id
+       LEFT OUTER JOIN delivery d        ON d.shipment_id  = s.shipment_id
+       LEFT OUTER JOIN return_request rr ON rr.shipment_id = s.shipment_id
+       WHERE s.shipment_id = :shipmentId
+         AND c.user_id = :userId`,
+      { shipmentId, userId },
+    );
+
+    const row = result.rows?.[0];
+    if (!row) return null;
+
+    return {
+      shipmentId: row.SHIPMENT_ID,
+      trackingNo: row.TRACKING_NO,
+      senderName: row.SENDER_NAME,
+      senderPhone: row.SENDER_PHONE,
+      senderCity: row.SENDER_CITY,
+      originBranchName: row.ORIGIN_BRANCH_NAME,
+      originCity: row.ORIGIN_CITY,
+      destBranchName: row.DEST_BRANCH_NAME,
+      destCity: row.DEST_CITY,
+      receiverName: row.RECEIVER_NAME,
+      receiverPhone: row.RECEIVER_PHONE,
+      receiverAddress: row.RECEIVER_ADDRESS,
+      receiverCity: row.RECEIVER_CITY,
+      weightKg: row.WEIGHT_KG,
+      price: row.PRICE,
+      tariffZone: row.TARIFF_ZONE,
+      currentStatus: row.CURRENT_STATUS,
+      courierName: row.COURIER_NAME ?? null,
+      courierPhone: row.COURIER_PHONE ?? null,
+      deliveredAt: row.DELIVERED_AT ?? null,
+      receivedByName: row.RECEIVED_BY_NAME ?? null,
+      returnReason: row.RETURN_REASON ?? null,
+      createdAt: row.CREATED_AT,
+      expectedDelivery: row.EXPECTED_DELIVERY ?? null,
+    };
   }
 }

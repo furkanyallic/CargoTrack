@@ -31,6 +31,9 @@ export default function CreateShipmentPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [created, setCreated] = useState(null);
+  const [quote, setQuote] = useState(null);
+  const [quoteError, setQuoteError] = useState('');
+  const [quoting, setQuoting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -73,6 +76,47 @@ export default function CreateShipmentPage() {
         ? 'LOCAL (+1 day)'
         : 'DOMESTIC (+3 days)'
       : null;
+
+  useEffect(() => {
+    const w = Number(form.weightKg);
+    if (!form.originBranchId || !form.receiverCity || !Number.isFinite(w) || w <= 0) {
+      setQuote(null);
+      setQuoteError('');
+      return;
+    }
+
+    let active = true;
+    setQuoting(true);
+    setQuoteError('');
+
+    const timer = setTimeout(() => {
+      client
+        .get('/tariffs/quote', {
+          params: {
+            originBranchId: form.originBranchId,
+            receiverCity: form.receiverCity,
+            weightKg: w,
+          },
+        })
+        .then((res) => {
+          if (active) setQuote(res.data);
+        })
+        .catch((err) => {
+          if (active) {
+            setQuote(null);
+            setQuoteError(err.response?.data?.message || 'Could not calculate price');
+          }
+        })
+        .finally(() => {
+          if (active) setQuoting(false);
+        });
+    }, 200);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [form.originBranchId, form.receiverCity, form.weightKg]);
 
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -225,7 +269,47 @@ export default function CreateShipmentPage() {
                 fullWidth
               />
 
-              <Button type="submit" variant="contained" size="large" disabled={submitting}>
+              {quoting && (
+                <Typography variant="body2" color="text.secondary">
+                  Calculating estimated price...
+                </Typography>
+              )}
+
+              {quote && !quoting && (
+                <Paper
+                  variant="outlined"
+                  sx={{ p: 2, bgcolor: '#f0f7ff', borderColor: 'primary.light' }}
+                >
+                  <Stack
+                    direction={{ xs: 'column', sm: 'row' }}
+                    justifyContent="space-between"
+                    alignItems={{ sm: 'center' }}
+                    spacing={1}
+                  >
+                    <Box>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        Estimated Shipping Fee ({quote.zone})
+                      </Typography>
+                      <Typography variant="h5" fontWeight={700} color="primary.main">
+                        {quote.price} TL
+                      </Typography>
+                    </Box>
+                    <Box textAlign={{ sm: 'right' }}>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        Expected Delivery
+                      </Typography>
+                      <Typography variant="body1" fontWeight={600}>
+                        {quote.expectedDelivery} (+{quote.deliveryDays} day
+                        {quote.deliveryDays > 1 ? 's' : ''})
+                      </Typography>
+                    </Box>
+                  </Stack>
+                </Paper>
+              )}
+
+              {quoteError && !quoting && <Alert severity="warning">{quoteError}</Alert>}
+
+              <Button type="submit" variant="contained" size="large" disabled={submitting || Boolean(quoteError)}>
                 {submitting ? 'Creating Shipment...' : 'Create Shipment'}
               </Button>
             </Stack>
