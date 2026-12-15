@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Box,
@@ -9,6 +9,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Grid,
   MenuItem,
   Paper,
   Stack,
@@ -24,8 +25,12 @@ import {
 import SearchIcon from '@mui/icons-material/Search';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import UpdateIcon from '@mui/icons-material/Update';
+import Inventory2Icon from '@mui/icons-material/Inventory2';
+import WarningAmberIcon from '@mui/icons-material/WarningAmber';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import client from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
+import { formatStatus } from '../../utils/statusLabels';
 import BranchNav from './BranchNav';
 
 const STATUS_OPTIONS = [
@@ -116,6 +121,16 @@ export default function BranchHomePage() {
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const kpis = useMemo(() => {
+    const total = shipments.length;
+    const inProgress = shipments.filter(
+      (s) => s.currentStatus !== 'DELIVERED' && s.currentStatus !== 'RETURNED',
+    ).length;
+    const delayed = shipments.filter((s) => s.isDelayed).length;
+    const delivered = shipments.filter((s) => s.currentStatus === 'DELIVERED').length;
+    return { total, inProgress, delayed, delivered };
+  }, [shipments]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -212,7 +227,7 @@ export default function BranchHomePage() {
         payload,
       );
       setSuccessMsg(
-        `Shipment ${res.data.trackingNo} updated: ${res.data.previousStatus} → ${res.data.currentStatus}.`,
+        `Shipment ${res.data.trackingNo} updated: ${formatStatus(res.data.previousStatus)} → ${formatStatus(res.data.currentStatus)}.`,
       );
       closeStatusDialog();
       fetchShipments(query, status);
@@ -230,8 +245,72 @@ export default function BranchHomePage() {
     : [];
 
   return (
-    <Stack spacing={3}>
+    <Stack spacing={2.5}>
       <BranchNav />
+
+      {/* KPI Summary Cards */}
+      <Grid container spacing={2}>
+        <Grid item xs={6} md={3}>
+          <Paper sx={{ p: 2 }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Branch Shipments
+                </Typography>
+                <Typography variant="h5" fontWeight={700}>
+                  {kpis.total}
+                </Typography>
+              </Box>
+              <Inventory2Icon color="primary" fontSize="large" />
+            </Stack>
+          </Paper>
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <Paper sx={{ p: 2 }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  In Progress
+                </Typography>
+                <Typography variant="h5" fontWeight={700} color="warning.main">
+                  {kpis.inProgress}
+                </Typography>
+              </Box>
+              <LocalShippingIcon color="warning" fontSize="large" />
+            </Stack>
+          </Paper>
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <Paper sx={{ p: 2 }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Delayed
+                </Typography>
+                <Typography variant="h5" fontWeight={700} color="error.main">
+                  {kpis.delayed}
+                </Typography>
+              </Box>
+              <WarningAmberIcon color="error" fontSize="large" />
+            </Stack>
+          </Paper>
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <Paper sx={{ p: 2 }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Delivered
+                </Typography>
+                <Typography variant="h5" fontWeight={700} color="success.main">
+                  {kpis.delivered}
+                </Typography>
+              </Box>
+              <CheckCircleOutlineIcon color="success" fontSize="large" />
+            </Stack>
+          </Paper>
+        </Grid>
+      </Grid>
 
       <Paper sx={{ p: 3 }}>
         <Typography variant="h5" fontWeight={600} gutterBottom>
@@ -271,7 +350,7 @@ export default function BranchHomePage() {
             <MenuItem value="">All statuses</MenuItem>
             {STATUS_OPTIONS.map((opt) => (
               <MenuItem key={opt} value={opt}>
-                {opt}
+                {formatStatus(opt)}
               </MenuItem>
             ))}
           </TextField>
@@ -343,13 +422,13 @@ export default function BranchHomePage() {
                         <Stack spacing={0.5}>
                           <Stack direction="row" spacing={0.75} alignItems="center">
                             <Chip
-                              label={s.currentStatus}
+                              label={formatStatus(s.currentStatus)}
                               color={STATUS_COLORS[s.currentStatus] || 'default'}
                               size="small"
                             />
                             {s.isDelayed && (
                               <Chip
-                                label="DELAYED"
+                                label="Delayed"
                                 color="error"
                                 variant="outlined"
                                 size="small"
@@ -475,7 +554,7 @@ export default function BranchHomePage() {
                       Current:
                     </Typography>
                     <Chip
-                      label={statusDialogShipment.currentStatus}
+                      label={formatStatus(statusDialogShipment.currentStatus)}
                       color={STATUS_COLORS[statusDialogShipment.currentStatus] || 'default'}
                       size="small"
                     />
@@ -495,7 +574,7 @@ export default function BranchHomePage() {
               >
                 {allowedNextStatuses.map((st) => (
                   <MenuItem key={st} value={st}>
-                    {st}
+                    {formatStatus(st)}
                   </MenuItem>
                 ))}
               </TextField>
