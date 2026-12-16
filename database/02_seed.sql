@@ -65,7 +65,7 @@ VALUES (seq_vehicle.NEXTVAL, '35TRK01', 'VAN', 3);
 
 -- DML – seed 6 couriers (IDs 1..6; courier 2 has NULL vehicle for LEFT OUTER JOIN test, courier 3 is inactive 'N')
 INSERT INTO courier (courier_id, full_name, phone, branch_id, vehicle_id, is_active)
-VALUES (seq_courier.NEXTVAL, 'Ahmet Kaya', '05321000001', 1, 1, 'Y');
+VALUES (seq_courier.NEXTVAL, 'Kerem Yücel', '05321000001', 1, 1, 'Y');
 
 INSERT INTO courier (courier_id, full_name, phone, branch_id, vehicle_id, is_active)
 VALUES (seq_courier.NEXTVAL, 'Burak Tekin', '05321000002', 1, NULL, 'Y');
@@ -324,7 +324,7 @@ VALUES (seq_shipment_status.NEXTVAL, 8, 'IN_TRANSIT', 1, 'Şehir içi transfer s
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
 VALUES (seq_shipment_status.NEXTVAL, 8, 'ARRIVED_AT_BRANCH', 1, 'Dağıtım biriminde hazırlandı', 2, CAST(TRUNC(SYSDATE) - 1 + 17/24 AS TIMESTAMP));
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
-VALUES (seq_shipment_status.NEXTVAL, 8, 'OUT_FOR_DELIVERY', 1, 'Kurye Ahmet Kaya ile dağıtıma çıktı', 2, CAST(TRUNC(SYSDATE) + 8/24 AS TIMESTAMP));
+VALUES (seq_shipment_status.NEXTVAL, 8, 'OUT_FOR_DELIVERY', 1, 'Kurye Kerem Yücel ile dağıtıma çıktı', 2, CAST(TRUNC(SYSDATE) + 8/24 AS TIMESTAMP));
 
 -- DML – shipment 9 (CREATED -> OUT_FOR_DELIVERY, courier 2)
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
@@ -348,7 +348,7 @@ VALUES (seq_shipment_status.NEXTVAL, 10, 'IN_TRANSIT', 3, 'Ankara hattına sevk 
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
 VALUES (seq_shipment_status.NEXTVAL, 10, 'ARRIVED_AT_BRANCH', 1, 'Ankara Merkez şubesine ulaştı', 2, TIMESTAMP '2026-10-10 11:00:00');
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
-VALUES (seq_shipment_status.NEXTVAL, 10, 'OUT_FOR_DELIVERY', 1, 'Kurye Ahmet Kaya ile dağıtıma çıktı', 2, TIMESTAMP '2026-10-10 13:30:00');
+VALUES (seq_shipment_status.NEXTVAL, 10, 'OUT_FOR_DELIVERY', 1, 'Kurye Kerem Yücel ile dağıtıma çıktı', 2, TIMESTAMP '2026-10-10 13:30:00');
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
 VALUES (seq_shipment_status.NEXTVAL, 10, 'DELIVERED', 1, 'Alıcıya teslim edildi', 2, TIMESTAMP '2026-10-10 16:00:00');
 
@@ -362,7 +362,7 @@ VALUES (seq_shipment_status.NEXTVAL, 11, 'IN_TRANSIT', 1, 'Şehir içi transfer 
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
 VALUES (seq_shipment_status.NEXTVAL, 11, 'ARRIVED_AT_BRANCH', 1, 'Dağıtım biriminde hazırlandı', 2, TIMESTAMP '2026-11-05 16:30:00');
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
-VALUES (seq_shipment_status.NEXTVAL, 11, 'OUT_FOR_DELIVERY', 1, 'Kurye Ahmet Kaya ile dağıtıma çıktı', 2, TIMESTAMP '2026-11-06 09:00:00');
+VALUES (seq_shipment_status.NEXTVAL, 11, 'OUT_FOR_DELIVERY', 1, 'Kurye Kerem Yücel ile dağıtıma çıktı', 2, TIMESTAMP '2026-11-06 09:00:00');
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
 VALUES (seq_shipment_status.NEXTVAL, 11, 'DELIVERED', 1, 'Alıcıya teslim edildi', 2, TIMESTAMP '2026-11-06 14:30:00');
 
@@ -376,7 +376,7 @@ VALUES (seq_shipment_status.NEXTVAL, 12, 'IN_TRANSIT', 2, 'Ankara hattına sevk 
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
 VALUES (seq_shipment_status.NEXTVAL, 12, 'ARRIVED_AT_BRANCH', 1, 'Ankara Merkez şubesine ulaştı', 2, TIMESTAMP '2026-11-22 10:30:00');
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
-VALUES (seq_shipment_status.NEXTVAL, 12, 'OUT_FOR_DELIVERY', 1, 'Kurye Ahmet Kaya ile dağıtıma çıktı', 2, TIMESTAMP '2026-11-23 08:30:00');
+VALUES (seq_shipment_status.NEXTVAL, 12, 'OUT_FOR_DELIVERY', 1, 'Kurye Kerem Yücel ile dağıtıma çıktı', 2, TIMESTAMP '2026-11-23 08:30:00');
 INSERT INTO shipment_status (status_id, shipment_id, status_code, branch_id, note, changed_by, changed_at)
 VALUES (seq_shipment_status.NEXTVAL, 12, 'DELIVERED', 1, 'Alıcıya teslim edildi', 2, TIMESTAMP '2026-11-23 13:00:00');
 
