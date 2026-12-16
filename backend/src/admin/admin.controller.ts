@@ -120,26 +120,11 @@ export class AdminController {
     return this.adminService.getMonthlyRevenue();
   }
 
-  // ---------------- RUNTIME DDL ----------------
+  // ---------------- ARCHIVING ----------------
 
   @Get('ddl/status')
-  getDdlStatus() {
-    return this.adminService.getDdlStatus();
-  }
-
-  @Post('ddl/report-view')
-  createReportView(@Body() body: any) {
-    return this.adminService.createReportView(body);
-  }
-
-  @Delete('ddl/report-view/:name')
-  dropReportView(@Param('name') name: string) {
-    return this.adminService.dropReportView(name);
-  }
-
-  @Get('ddl/report-view/:name/preview')
-  previewReportView(@Param('name') name: string) {
-    return this.adminService.previewReportView(name);
+  getArchiveStatus() {
+    return this.adminService.getArchiveStatus();
   }
 
   @Post('ddl/archive')
@@ -150,10 +135,5 @@ export class AdminController {
   @Get('ddl/archive/:year/preview')
   previewArchiveTable(@Param('year') year: string) {
     return this.adminService.previewArchiveTable(year);
-  }
-
-  @Post('ddl/index')
-  createRuntimeIndex(@Body() body: any) {
-    return this.adminService.createRuntimeIndex(body);
   }
 }

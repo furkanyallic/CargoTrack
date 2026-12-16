@@ -17,6 +17,7 @@ import {
   Typography,
 } from '@mui/material';
 import client from '../../api/client';
+import { formatStatus } from '../../utils/statusLabels';
 
 export default function ReportsPage() {
   const [tab, setTab] = useState(0);
@@ -64,9 +65,9 @@ export default function ReportsPage() {
           gap={1}
         >
           <Tabs value={tab} onChange={(_, v) => setTab(v)}>
-            <Tab label="Shipments / Branch (LEFT JOIN)" />
-            <Tab label={`Delayed (${delayed.length})`} />
-            <Tab label="Courier Performance (Subquery)" />
+            <Tab label="Shipments by Branch" />
+            <Tab label={`Delayed Shipments (${delayed.length})`} />
+            <Tab label="Courier Performance" />
             <Tab label="Monthly Revenue" />
           </Tabs>
           <Button size="small" variant="outlined" onClick={loadAllReports}>
@@ -79,10 +80,10 @@ export default function ReportsPage() {
         <TableContainer component={Paper}>
           <Box sx={{ p: 2, pb: 1 }}>
             <Typography variant="subtitle1" fontWeight={600}>
-              Daily Shipments per Branch (LEFT OUTER JOIN + GROUP BY)
+              Daily Shipments by Branch
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Branches with 0 shipments (e.g. Bursa Nilüfer) are preserved via LEFT OUTER JOIN.
+              Daily outgoing shipment counts across all branches, including branches with zero shipments.
             </Typography>
           </Box>
           <Table size="small">
@@ -90,7 +91,7 @@ export default function ReportsPage() {
               <TableRow>
                 <TableCell><strong>Branch</strong></TableCell>
                 <TableCell><strong>City</strong></TableCell>
-                <TableCell><strong>Day</strong></TableCell>
+                <TableCell><strong>Date</strong></TableCell>
                 <TableCell align="right"><strong>Shipments</strong></TableCell>
               </TableRow>
             </TableHead>
@@ -121,7 +122,7 @@ export default function ReportsPage() {
               Delayed Shipments
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              expected_delivery &lt; TRUNC(SYSDATE) AND current_status NOT IN (&apos;DELIVERED&apos;, &apos;RETURNED&apos;)
+              Active shipments that have passed their expected delivery date.
             </Typography>
           </Box>
           <Table size="small">
@@ -129,22 +130,24 @@ export default function ReportsPage() {
               <TableRow>
                 <TableCell><strong>Tracking No</strong></TableCell>
                 <TableCell><strong>Status</strong></TableCell>
-                <TableCell><strong>Origin → Dest</strong></TableCell>
+                <TableCell><strong>Origin → Destination</strong></TableCell>
                 <TableCell><strong>Receiver</strong></TableCell>
-                <TableCell><strong>Expected</strong></TableCell>
-                <TableCell align="right"><strong>Days Delayed</strong></TableCell>
+                <TableCell><strong>Expected Delivery</strong></TableCell>
+                <TableCell align="right"><strong>Delay</strong></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {delayed.map((r) => (
                 <TableRow key={r.shipmentId}>
                   <TableCell><code>{r.trackingNo}</code></TableCell>
-                  <TableCell><Chip label={r.currentStatus} size="small" /></TableCell>
+                  <TableCell>
+                    <Chip label={formatStatus(r.currentStatus)} size="small" />
+                  </TableCell>
                   <TableCell>{r.originBranch} → {r.destBranch}</TableCell>
                   <TableCell>{r.receiverName}</TableCell>
                   <TableCell>{r.expectedDelivery}</TableCell>
                   <TableCell align="right">
-                    <Chip label={`${r.daysDelayed} d`} size="small" color="error" />
+                    <Chip label={`${r.daysDelayed} days`} size="small" color="error" />
                   </TableCell>
                 </TableRow>
               ))}
@@ -158,7 +161,10 @@ export default function ReportsPage() {
           <TableContainer component={Paper}>
             <Box sx={{ p: 2, pb: 1 }}>
               <Typography variant="subtitle1" fontWeight={600} color="primary">
-                Top Couriers — Strictly Above Average Deliveries (GROUP BY + HAVING + Subquery)
+                Top Performing Couriers
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Couriers whose completed deliveries exceed the company average.
               </Typography>
             </Box>
             <Table size="small">
@@ -188,7 +194,7 @@ export default function ReportsPage() {
           <TableContainer component={Paper}>
             <Box sx={{ p: 2, pb: 1 }}>
               <Typography variant="subtitle1" fontWeight={600}>
-                All Couriers Performance (LEFT OUTER JOIN)
+                All Couriers Performance
               </Typography>
             </Box>
             <Table size="small">
@@ -219,10 +225,10 @@ export default function ReportsPage() {
         <TableContainer component={Paper}>
           <Box sx={{ p: 2, pb: 1 }}>
             <Typography variant="subtitle1" fontWeight={600}>
-              Monthly Revenue (TO_CHAR YYYY-MM + GROUP BY / HAVING)
+              Monthly Revenue
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              Excludes RETURNED shipments.
+              Monthly shipment totals and revenue (excluding returned shipments).
             </Typography>
           </Box>
           <Table size="small">

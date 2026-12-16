@@ -6,9 +6,9 @@ const ADMIN_TABS = [
   { label: 'Branches', path: '/admin/branches' },
   { label: 'Couriers', path: '/admin/couriers' },
   { label: 'Vehicles', path: '/admin/vehicles' },
-  { label: 'Tariffs (MERGE)', path: '/admin/tariffs' },
+  { label: 'Tariffs', path: '/admin/tariffs' },
   { label: 'Reports', path: '/admin/reports' },
-  { label: 'Database DDL', path: '/admin/ddl' },
+  { label: 'Archive', path: '/admin/archive' },
 ];
 
 export default function AdminHomePage() {
@@ -28,7 +28,7 @@ export default function AdminHomePage() {
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Signed in as <strong>{user?.email}</strong> — Manage branches, couriers,
-          vehicles, tariffs (MERGE), operational reports (DQL), and Oracle DDL actions.
+          vehicles, pricing tariffs, operational reports, and yearly shipment archives.
         </Typography>
         <Tabs
           value={currentTab}

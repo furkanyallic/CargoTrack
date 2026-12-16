@@ -4,11 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import {
-  AdminRepository,
-  REPORT_VIEW_DEFINITIONS,
-  RUNTIME_INDEX_DEFINITIONS,
-} from './admin.repository';
+import { AdminRepository } from './admin.repository';
 
 const VALID_VEHICLE_TYPES = ['VAN', 'TRUCK', 'MOTORCYCLE'];
 const VALID_TARIFF_ZONES = ['LOCAL', 'DOMESTIC'];
@@ -20,27 +16,19 @@ export class AdminService {
   private handleOracleError(err: any): never {
     const code = err?.errorNum;
     if (code === 1) {
-      throw new ConflictException(
-        'A record with this unique value already exists (ORA-00001).',
-      );
+      throw new ConflictException('A record with this unique value already exists.');
     }
     if (code === 2292) {
-      throw new ConflictException(
-        'This record is in use and cannot be deleted (ORA-02292).',
-      );
+      throw new ConflictException('This record is in use and cannot be deleted.');
     }
     if (code === 2291) {
-      throw new BadRequestException(
-        'Referenced branch or vehicle does not exist (ORA-02291).',
-      );
+      throw new BadRequestException('Referenced branch or vehicle does not exist.');
     }
     if (code === 2290) {
-      throw new BadRequestException(
-        'Value violates a database CHECK constraint (ORA-02290).',
-      );
+      throw new BadRequestException('One or more values are invalid.');
     }
     if (code === 955) {
-      throw new ConflictException('Database object already exists (ORA-00955).');
+      throw new ConflictException('This archive table already exists.');
     }
     throw err;
   }
@@ -303,74 +291,17 @@ export class AdminService {
     return this.repo.getMonthlyRevenueReport();
   }
 
-  // ---------------- RUNTIME DDL ----------------
+  // ---------------- ARCHIVING ----------------
 
-  getDdlStatus() {
-    return this.repo.getDdlStatus();
-  }
-
-  async createReportView(body: any) {
-    const name = String(body?.name ?? '').trim().toLowerCase();
-    if (!REPORT_VIEW_DEFINITIONS[name]) {
-      throw new BadRequestException(
-        `Invalid view name. Allowed views: ${Object.keys(REPORT_VIEW_DEFINITIONS).join(', ')}`,
-      );
-    }
-    try {
-      await this.repo.createReportView(name);
-      return { created: true, viewName: name };
-    } catch (err) {
-      this.handleOracleError(err);
-    }
-  }
-
-  async dropReportView(rawName: string) {
-    const name = String(rawName ?? '').trim().toLowerCase();
-    if (!REPORT_VIEW_DEFINITIONS[name]) {
-      throw new BadRequestException(
-        `Invalid view name. Allowed views: ${Object.keys(REPORT_VIEW_DEFINITIONS).join(', ')}`,
-      );
-    }
-    const exists = await this.repo.viewExists(name);
-    if (!exists) {
-      throw new NotFoundException(`View '${name}' does not exist.`);
-    }
-    await this.repo.dropReportView(name);
-    return { dropped: true, viewName: name };
-  }
-
-  async previewReportView(rawName: string) {
-    const name = String(rawName ?? '').trim().toLowerCase();
-    if (!REPORT_VIEW_DEFINITIONS[name]) {
-      throw new BadRequestException(
-        `Invalid view name. Allowed views: ${Object.keys(REPORT_VIEW_DEFINITIONS).join(', ')}`,
-      );
-    }
-    const exists = await this.repo.viewExists(name);
-    if (!exists) {
-      throw new NotFoundException(`View '${name}' does not exist.`);
-    }
-    return this.repo.previewReportView(name);
-  }
-
-  async previewArchiveTable(rawYear: string) {
-    const year = parseInt(String(rawYear ?? ''), 10);
-    if (Number.isNaN(year) || year < 2000 || year > 2100) {
-      throw new BadRequestException('year must be an integer between 2000 and 2100.');
-    }
-    const tableName = `shipment_archive_${year}`;
-    const exists = await this.repo.tableExists(tableName);
-    if (!exists) {
-      throw new NotFoundException(`Archive table '${tableName.toUpperCase()}' does not exist.`);
-    }
-    return this.repo.previewArchiveTable(year);
+  getArchiveStatus() {
+    return this.repo.getArchiveTables();
   }
 
   async archiveShipments(body: any) {
     const year = parseInt(String(body?.year ?? ''), 10);
     if (Number.isNaN(year) || year < 2000 || year > 2100) {
       throw new BadRequestException(
-        'year must be an integer between 2000 and 2100.',
+        'Year must be an integer between 2000 and 2100.',
       );
     }
     const tableName = `shipment_archive_${year}`;
@@ -388,22 +319,18 @@ export class AdminService {
     };
   }
 
-  async createRuntimeIndex(body: any) {
-    const name = String(body?.name ?? '').trim().toLowerCase();
-    if (!RUNTIME_INDEX_DEFINITIONS[name]) {
+  async previewArchiveTable(rawYear: string) {
+    const year = parseInt(String(rawYear ?? ''), 10);
+    if (Number.isNaN(year) || year < 2000 || year > 2100) {
       throw new BadRequestException(
-        `Invalid index name. Allowed indexes: ${Object.keys(RUNTIME_INDEX_DEFINITIONS).join(', ')}`,
+        'Year must be an integer between 2000 and 2100.',
       );
     }
-    const exists = await this.repo.indexExists(name);
-    if (exists) {
-      throw new ConflictException(`Index '${name}' already exists.`);
+    const tableName = `shipment_archive_${year}`;
+    const exists = await this.repo.tableExists(tableName);
+    if (!exists) {
+      throw new NotFoundException(`No archive found for year ${year}.`);
     }
-    try {
-      await this.repo.createRuntimeIndex(name);
-      return { created: true, indexName: name };
-    } catch (err) {
-      this.handleOracleError(err);
-    }
+    return this.repo.previewArchiveTable(year);
   }
 }

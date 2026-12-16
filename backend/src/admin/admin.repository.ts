@@ -2,47 +2,6 @@ import { Injectable } from '@nestjs/common';
 import oracledb from 'oracledb';
 import { DatabaseService } from '../database/database.service';
 
-// Whitelist of allowed report views (DDL cannot use bind variables)
-export const REPORT_VIEW_DEFINITIONS: Record<string, string> = {
-  v_delayed_shipments: `
-    CREATE OR REPLACE VIEW v_delayed_shipments AS
-    SELECT s.shipment_id,
-           s.tracking_no,
-           s.current_status,
-           ob.branch_name AS origin_branch,
-           db.branch_name AS dest_branch,
-           s.receiver_name,
-           s.expected_delivery,
-           TRUNC(SYSDATE) - TRUNC(s.expected_delivery) AS days_delayed
-    FROM shipment s
-    JOIN branch ob ON ob.branch_id = s.origin_branch_id
-    JOIN branch db ON db.branch_id = s.dest_branch_id
-    WHERE s.expected_delivery < TRUNC(SYSDATE)
-      AND s.current_status NOT IN ('DELIVERED', 'RETURNED')
-  `,
-  v_branch_summary: `
-    CREATE OR REPLACE VIEW v_branch_summary AS
-    SELECT b.branch_id,
-           b.branch_name,
-           b.city,
-           COUNT(s.shipment_id) AS total_shipments,
-           NVL(SUM(CASE WHEN s.current_status <> 'RETURNED' THEN s.price ELSE 0 END), 0) AS total_revenue
-    FROM branch b
-    LEFT OUTER JOIN shipment s ON s.origin_branch_id = b.branch_id
-    GROUP BY b.branch_id, b.branch_name, b.city
-  `,
-};
-
-// Whitelist of allowed runtime indexes (not created in 01_schema.sql)
-export const RUNTIME_INDEX_DEFINITIONS: Record<string, string> = {
-  idx_shipment_created_at:
-    'CREATE INDEX idx_shipment_created_at ON shipment (created_at)',
-  idx_shipment_expected_del:
-    'CREATE INDEX idx_shipment_expected_del ON shipment (expected_delivery)',
-  idx_shipment_courier:
-    'CREATE INDEX idx_shipment_courier ON shipment (courier_id)',
-};
-
 @Injectable()
 export class AdminRepository {
   constructor(private readonly db: DatabaseService) {}
@@ -471,83 +430,20 @@ export class AdminRepository {
   }
 
   // ===================================================================
-  // 6. RUNTIME DDL OPERATIONS (views, archive, indexes)
+  // 6. YEARLY SHIPMENT ARCHIVING (DDL + TRANSACTIONAL DML)
   // ===================================================================
 
-  async getDdlStatus() {
-    // DQL – inspect existing report views, yearly archive tables, and runtime indexes in Oracle data dictionary
-    const [viewsRes, tablesRes, indexesRes] = await Promise.all([
-      this.db.execute(`SELECT view_name FROM user_views ORDER BY view_name`),
-      this.db.execute(
-        `SELECT table_name FROM user_tables WHERE table_name LIKE 'SHIPMENT_ARCHIVE_%' ORDER BY table_name`,
-      ),
-      this.db.execute(`SELECT index_name FROM user_indexes ORDER BY index_name`),
-    ]);
-
-    const existingViews = new Set((viewsRes.rows || []).map((r: any) => r.VIEW_NAME));
-    const existingIndexes = new Set((indexesRes.rows || []).map((r: any) => r.INDEX_NAME));
-
+  async getArchiveTables() {
+    // DQL – inspect existing yearly shipment archive tables in Oracle user_tables
+    const tablesRes = await this.db.execute(
+      `SELECT table_name
+       FROM user_tables
+       WHERE table_name LIKE 'SHIPMENT_ARCHIVE_%'
+       ORDER BY table_name DESC`,
+    );
     return {
-      views: Object.keys(REPORT_VIEW_DEFINITIONS).map((name) => ({
-        name,
-        exists: existingViews.has(name.toUpperCase()),
-      })),
       archiveTables: (tablesRes.rows || []).map((r: any) => r.TABLE_NAME),
-      indexes: Object.keys(RUNTIME_INDEX_DEFINITIONS).map((name) => ({
-        name,
-        exists: existingIndexes.has(name.toUpperCase()),
-      })),
     };
-  }
-
-  async viewExists(viewName: string): Promise<boolean> {
-    // DQL – check whether a view exists in user_views
-    const sql = `SELECT view_name FROM user_views WHERE view_name = UPPER(:viewName)`;
-    const result = await this.db.execute(sql, { viewName });
-    return (result.rows || []).length > 0;
-  }
-
-  async createReportView(whitelistedName: string) {
-    // DDL – create or replace a whitelisted report view
-    const ddl = REPORT_VIEW_DEFINITIONS[whitelistedName];
-    await this.db.execute(ddl);
-  }
-
-  async dropReportView(whitelistedName: string) {
-    // DDL – drop a whitelisted report view
-    const ddl = `DROP VIEW ${whitelistedName}`;
-    await this.db.execute(ddl);
-  }
-
-  async previewReportView(whitelistedName: string) {
-    // DQL – query rows directly from a whitelisted report view for live preview
-    const sql = `SELECT * FROM ${whitelistedName} FETCH FIRST 25 ROWS ONLY`;
-    const result = await this.db.execute(sql);
-    const rows = result.rows || [];
-    const columns =
-      (result.metaData || []).map((m) => m.name) ||
-      (rows[0] ? Object.keys(rows[0]) : []);
-    return { viewName: whitelistedName.toUpperCase(), columns, rows };
-  }
-
-  async previewArchiveTable(year: number) {
-    // DQL – query archived shipment rows from SHIPMENT_ARCHIVE_<year> for live preview
-    const tableName = `shipment_archive_${year}`;
-    const sql = `
-      SELECT shipment_id,
-             tracking_no,
-             current_status,
-             receiver_name,
-             price,
-             TO_CHAR(created_at, 'YYYY-MM-DD') AS created_at
-      FROM ${tableName}
-      ORDER BY shipment_id
-      FETCH FIRST 25 ROWS ONLY
-    `;
-    const result = await this.db.execute(sql);
-    const rows = result.rows || [];
-    const columns = (result.metaData || []).map((m) => m.name);
-    return { tableName: tableName.toUpperCase(), columns, rows };
   }
 
   async tableExists(tableName: string): Promise<boolean> {
@@ -588,16 +484,29 @@ export class AdminRepository {
     });
   }
 
-  async indexExists(indexName: string): Promise<boolean> {
-    // DQL – check whether an index exists in user_indexes
-    const sql = `SELECT index_name FROM user_indexes WHERE index_name = UPPER(:indexName)`;
-    const result = await this.db.execute(sql, { indexName });
-    return (result.rows || []).length > 0;
-  }
-
-  async createRuntimeIndex(whitelistedName: string) {
-    // DDL – create a whitelisted index on SHIPMENT
-    const ddl = RUNTIME_INDEX_DEFINITIONS[whitelistedName];
-    await this.db.execute(ddl);
+  async previewArchiveTable(year: number) {
+    // DQL – query archived shipment rows from SHIPMENT_ARCHIVE_<year> for live preview
+    const tableName = `shipment_archive_${year}`;
+    const sql = `
+      SELECT shipment_id,
+             tracking_no,
+             current_status,
+             receiver_name,
+             price,
+             TO_CHAR(created_at, 'YYYY-MM-DD') AS created_at
+      FROM ${tableName}
+      ORDER BY shipment_id
+      FETCH FIRST 25 ROWS ONLY
+    `;
+    const result = await this.db.execute(sql);
+    const rows = (result.rows || []).map((r: any) => ({
+      shipmentId: r.SHIPMENT_ID,
+      trackingNo: r.TRACKING_NO,
+      currentStatus: r.CURRENT_STATUS,
+      receiverName: r.RECEIVER_NAME,
+      price: r.PRICE,
+      createdAt: r.CREATED_AT,
+    }));
+    return { year, tableName: tableName.toUpperCase(), rows };
   }
 }

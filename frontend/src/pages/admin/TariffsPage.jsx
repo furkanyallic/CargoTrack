@@ -54,11 +54,11 @@ export default function TariffsPage() {
         price: Number(form.price),
       });
       setSuccess(
-        `Tariff merged (${form.tariffZone}, ${form.weightMinKg}–${form.weightMaxKg} kg = ${form.price} TL).`,
+        `Tariff saved (${form.tariffZone}, ${form.weightMinKg}–${form.weightMaxKg} kg = ${form.price} TL).`,
       );
       await loadTariffs();
     } catch (err) {
-      setError(err.response?.data?.message || 'MERGE failed');
+      setError(err.response?.data?.message || 'Failed to save tariff');
     }
   };
 
@@ -78,11 +78,11 @@ export default function TariffsPage() {
 
       <Paper sx={{ p: 2.5 }}>
         <Typography variant="h6" gutterBottom>
-          Upsert Tariff (Oracle MERGE)
+          Add or Update Tariff
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          If a row with the same <strong>Zone + Min Weight</strong> exists, Oracle{' '}
-          <code>MERGE</code> updates its max weight &amp; price; otherwise it inserts a new bracket.
+          Enter a zone and minimum weight to update an existing pricing bracket, or
+          enter a new minimum weight to create a new bracket.
         </Typography>
         <Box component="form" onSubmit={handleSubmit}>
           <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
@@ -124,8 +124,8 @@ export default function TariffsPage() {
               value={form.price}
               onChange={(e) => setForm({ ...form, price: e.target.value })}
             />
-            <Button type="submit" variant="contained" sx={{ minWidth: 140 }}>
-              Save (MERGE)
+            <Button type="submit" variant="contained" sx={{ minWidth: 130 }}>
+              Save Tariff
             </Button>
           </Stack>
         </Box>
@@ -140,7 +140,7 @@ export default function TariffsPage() {
               <TableCell><strong>Min Weight (kg)</strong></TableCell>
               <TableCell><strong>Max Weight (kg)</strong></TableCell>
               <TableCell><strong>Price (TL)</strong></TableCell>
-              <TableCell align="right"><strong>Fill Form</strong></TableCell>
+              <TableCell align="right"><strong>Action</strong></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
   Alert,
-  Box,
   Button,
-  Divider,
   IconButton,
   InputAdornment,
   Paper,
@@ -90,23 +88,6 @@ export default function LoginPage() {
           New customer?{' '}
           <RouterLink to="/register">Create an account</RouterLink>
         </Typography>
-
-        <Divider />
-
-        <Box sx={{ bgcolor: '#f5f7fa', p: 1.5, borderRadius: 1 }}>
-          <Typography variant="caption" color="text.secondary" display="block" gutterBottom>
-            Demo accounts (password: <strong>Test123!</strong>):
-          </Typography>
-          <Typography variant="caption" color="text.secondary" display="block">
-            Customer: ali@example.com
-          </Typography>
-          <Typography variant="caption" color="text.secondary" display="block">
-            Branch Staff: staff.ankara@cargotrack.com
-          </Typography>
-          <Typography variant="caption" color="text.secondary" display="block">
-            Admin: admin@cargotrack.com
-          </Typography>
-        </Box>
       </Stack>
     </Paper>
   );

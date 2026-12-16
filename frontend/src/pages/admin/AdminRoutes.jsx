@@ -18,7 +18,8 @@ export default function AdminRoutes() {
         <Route path="vehicles" element={<VehiclesPage />} />
         <Route path="tariffs" element={<TariffsPage />} />
         <Route path="reports" element={<ReportsPage />} />
-        <Route path="ddl" element={<DdlPage />} />
+        <Route path="archive" element={<DdlPage />} />
+        <Route path="ddl" element={<Navigate to="../archive" replace />} />
       </Route>
     </Routes>
   );

@@ -204,7 +204,7 @@ export default function CouriersPage() {
               <TableCell><strong>Full Name</strong></TableCell>
               <TableCell><strong>Phone</strong></TableCell>
               <TableCell><strong>Branch</strong></TableCell>
-              <TableCell><strong>Vehicle (LEFT JOIN)</strong></TableCell>
+              <TableCell><strong>Vehicle</strong></TableCell>
               <TableCell><strong>Status</strong></TableCell>
               <TableCell align="right"><strong>Actions</strong></TableCell>
             </TableRow>
