@@ -561,6 +561,33 @@ export class CustomerRepository {
     return result.rowsAffected ?? 0;
   }
 
+  async findPasswordHashByUserId(userId: number): Promise<string | null> {
+    // DQL – retrieve the current bcrypt password hash from APP_USER to verify before password change
+    const result = await this.db.execute<{ PASSWORD_HASH: string }>(
+      `SELECT password_hash
+       FROM app_user
+       WHERE user_id = :userId`,
+      { userId },
+    );
+
+    return result.rows?.[0]?.PASSWORD_HASH ?? null;
+  }
+
+  async updatePasswordHashByUserId(
+    userId: number,
+    passwordHash: string,
+  ): Promise<number> {
+    // DML – update the logged-in user's bcrypt password hash in APP_USER
+    const result = await this.db.execute(
+      `UPDATE app_user
+       SET password_hash = :passwordHash
+       WHERE user_id = :userId`,
+      { userId, passwordHash },
+    );
+
+    return result.rowsAffected ?? 0;
+  }
+
   async findOwnedShipmentDetail(
     shipmentId: number,
     userId: number,

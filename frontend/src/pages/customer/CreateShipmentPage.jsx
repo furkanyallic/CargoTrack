@@ -15,6 +15,8 @@ import {
 import client from '../../api/client';
 import CustomerNav from './CustomerNav';
 
+const DRAFT_KEY = 'cargotrack_create_shipment_draft';
+
 const EMPTY_FORM = {
   originBranchId: '',
   receiverCity: '',
@@ -24,10 +26,19 @@ const EMPTY_FORM = {
   weightKg: '',
 };
 
+function readDraft() {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    return raw ? { ...EMPTY_FORM, ...JSON.parse(raw) } : EMPTY_FORM;
+  } catch {
+    return EMPTY_FORM;
+  }
+}
+
 export default function CreateShipmentPage() {
   const [branches, setBranches] = useState([]);
   const [loadingBranches, setLoadingBranches] = useState(true);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(readDraft);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [created, setCreated] = useState(null);
@@ -119,7 +130,15 @@ export default function CreateShipmentPage() {
   }, [form.originBranchId, form.receiverCity, form.weightKg]);
 
   const handleChange = (field) => (e) => {
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    setForm((prev) => {
+      const next = { ...prev, [field]: e.target.value };
+      try {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -138,6 +157,11 @@ export default function CreateShipmentPage() {
       });
       setCreated(data);
       setForm(EMPTY_FORM);
+      try {
+        sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // ignore
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create shipment');
     } finally {

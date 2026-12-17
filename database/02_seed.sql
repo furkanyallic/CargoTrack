@@ -110,7 +110,7 @@ VALUES (seq_app_user.NEXTVAL, 'staff.bursa@cargotrack.com',
 
 -- DML – users 6..8: customer accounts (no branch)
 INSERT INTO app_user (user_id, email, password_hash, user_role, branch_id, created_at)
-VALUES (seq_app_user.NEXTVAL, 'ali@example.com',
+VALUES (seq_app_user.NEXTVAL, 'furkan@gmail.com',
         '$2a$10$6eQx3AlD8rr7Z4kQ/WZsVu8jMiaelYe2oZmkZGM33Yk8Mcvl.h0aW', 'CUSTOMER', NULL, DATE '2025-02-01');
 
 INSERT INTO app_user (user_id, email, password_hash, user_role, branch_id, created_at)

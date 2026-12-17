@@ -5,6 +5,8 @@ import {
   Button,
   Chip,
   CircularProgress,
+  IconButton,
+  InputAdornment,
   Paper,
   Stack,
   TextField,
@@ -12,8 +14,10 @@ import {
 } from '@mui/material';
 import SaveIcon from '@mui/icons-material/Save';
 import PersonIcon from '@mui/icons-material/Person';
+import LockResetIcon from '@mui/icons-material/LockReset';
+import Visibility from '@mui/icons-material/Visibility';
+import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import client from '../../api/client';
-import CustomerNav from './CustomerNav';
 
 export default function ProfilePage() {
   const [profile, setProfile] = useState(null);
@@ -27,6 +31,17 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  // Change password state
+  const [pwForm, setPwForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [showPw, setShowPw] = useState(false);
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwError, setPwError] = useState('');
+  const [pwSuccess, setPwSuccess] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -73,10 +88,53 @@ export default function ProfilePage() {
     }
   };
 
-  return (
-    <Box maxWidth={680} mx="auto">
-      <CustomerNav />
+  const handlePwChange = (field) => (e) => {
+    setPwForm((prev) => ({ ...prev, [field]: e.target.value }));
+  };
 
+  const handlePwSubmit = async (e) => {
+    e.preventDefault();
+    setPwError('');
+    setPwSuccess('');
+
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+      setPwError('New password and confirmation do not match');
+      return;
+    }
+
+    setPwSaving(true);
+    try {
+      await client.put('/profile/password', {
+        currentPassword: pwForm.currentPassword,
+        newPassword: pwForm.newPassword,
+      });
+      setPwSuccess('Your password has been updated.');
+      setPwForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (err) {
+      setPwError(err.response?.data?.message || 'Failed to update password');
+    } finally {
+      setPwSaving(false);
+    }
+  };
+
+  const pwAdornment = {
+    input: {
+      endAdornment: (
+        <InputAdornment position="end">
+          <IconButton
+            aria-label={showPw ? 'Hide passwords' : 'Show passwords'}
+            onClick={() => setShowPw((prev) => !prev)}
+            edge="end"
+          >
+            {showPw ? <VisibilityOff /> : <Visibility />}
+          </IconButton>
+        </InputAdornment>
+      ),
+    },
+  };
+
+  return (
+    <Stack spacing={3} maxWidth={680} mx="auto">
       <Paper sx={{ p: 3.5 }}>
         <Stack spacing={2.5}>
           <Stack
@@ -168,6 +226,65 @@ export default function ProfilePage() {
           )}
         </Stack>
       </Paper>
-    </Box>
+
+      <Paper sx={{ p: 3.5 }}>
+        <Stack spacing={2.5}>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <LockResetIcon color="primary" />
+            <Typography variant="h6" fontWeight={600}>
+              Change Password
+            </Typography>
+          </Stack>
+
+          {pwError && <Alert severity="error">{pwError}</Alert>}
+          {pwSuccess && <Alert severity="success">{pwSuccess}</Alert>}
+
+          <Stack spacing={2} component="form" onSubmit={handlePwSubmit}>
+            <TextField
+              label="Current Password"
+              type={showPw ? 'text' : 'password'}
+              value={pwForm.currentPassword}
+              onChange={handlePwChange('currentPassword')}
+              required
+              fullWidth
+              slotProps={pwAdornment}
+            />
+
+            <TextField
+              label="New Password"
+              type={showPw ? 'text' : 'password'}
+              value={pwForm.newPassword}
+              onChange={handlePwChange('newPassword')}
+              helperText="At least 6 characters"
+              required
+              fullWidth
+              slotProps={pwAdornment}
+            />
+
+            <TextField
+              label="Confirm New Password"
+              type={showPw ? 'text' : 'password'}
+              value={pwForm.confirmPassword}
+              onChange={handlePwChange('confirmPassword')}
+              required
+              fullWidth
+              slotProps={pwAdornment}
+            />
+
+            <Box>
+              <Button
+                type="submit"
+                variant="outlined"
+                size="large"
+                startIcon={<LockResetIcon />}
+                disabled={pwSaving}
+              >
+                {pwSaving ? 'Updating...' : 'Update Password'}
+              </Button>
+            </Box>
+          </Stack>
+        </Stack>
+      </Paper>
+    </Stack>
   );
 }

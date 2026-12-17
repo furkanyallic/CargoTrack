@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import bcrypt from 'bcryptjs';
 import { CustomerRepository } from './customer.repository';
 import { SHIPMENT_STATUSES } from '../common/constants';
 
@@ -18,6 +19,11 @@ export interface UpdateProfileBody {
   phone?: string;
   address?: string;
   city?: string;
+}
+
+export interface ChangePasswordBody {
+  currentPassword?: string;
+  newPassword?: string;
 }
 
 @Injectable()
@@ -305,5 +311,37 @@ export class CustomerService {
       }
       throw err;
     }
+  }
+
+  async changePassword(userId: number, body: ChangePasswordBody) {
+    const currentPassword = body.currentPassword;
+    const newPassword = body.newPassword;
+
+    if (!currentPassword || !newPassword) {
+      throw new BadRequestException('currentPassword and newPassword are required');
+    }
+
+    if (newPassword.length < 6) {
+      throw new BadRequestException('New password must be at least 6 characters');
+    }
+
+    if (newPassword === currentPassword) {
+      throw new BadRequestException('New password must be different from current password');
+    }
+
+    const storedHash = await this.customerRepo.findPasswordHashByUserId(userId);
+    if (!storedHash) {
+      throw new NotFoundException('User account not found');
+    }
+
+    const matches = await bcrypt.compare(currentPassword, storedHash);
+    if (!matches) {
+      throw new BadRequestException('Current password is incorrect');
+    }
+
+    const newHash = await bcrypt.hash(newPassword, 10);
+    await this.customerRepo.updatePasswordHashByUserId(userId, newHash);
+
+    return { updated: true };
   }
 }

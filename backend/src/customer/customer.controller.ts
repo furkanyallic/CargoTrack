@@ -14,6 +14,7 @@ import {
   CustomerService,
   CreateShipmentBody,
   UpdateProfileBody,
+  ChangePasswordBody,
 } from './customer.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
@@ -96,5 +97,12 @@ export class CustomerController {
   @Roles(ROLES.CUSTOMER)
   updateProfile(@Req() req: any, @Body() body: UpdateProfileBody) {
     return this.customerService.updateProfile(req.user.userId, body);
+  }
+
+  @Put('profile/password')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(ROLES.CUSTOMER)
+  changePassword(@Req() req: any, @Body() body: ChangePasswordBody) {
+    return this.customerService.changePassword(req.user.userId, body);
   }
 }
